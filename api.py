@@ -8,7 +8,35 @@ from pydantic import BaseModel, Field, field_validator
 
 # Ruta absoluta al archivo gym.db ubicado junto a api.py
 DB_PATH = Path(__file__).resolve().parent / "gym.db"
+def inicializar_db() -> None:
+    """Crea gym.db y las tablas necesarias si no existen (ideal para Render)."""
+    with sqlite3.connect(DB_PATH) as conn:
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS ejercicios (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                nombre TEXT NOT NULL,
+                grupo_muscular TEXT NOT NULL
+            )
+            """
+        )
+        conn.execute(
+            """
+            CREATE TABLE IF NOT EXISTS registros (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                ejercicio_id INTEGER NOT NULL,
+                peso REAL NOT NULL,
+                repeticiones INTEGER NOT NULL,
+                series INTEGER NOT NULL,
+                fecha TEXT NOT NULL,
+                FOREIGN KEY (ejercicio_id) REFERENCES ejercicios(id)
+            )
+            """
+        )
+        conn.commit()
 
+
+inicializar_db()
 app = FastAPI(
     title="Gym Tracker API",
     description="API REST para gestionar ejercicios y registros de entrenamiento en SQLite.",
@@ -22,11 +50,6 @@ app = FastAPI(
 
 def obtener_db() -> Generator[sqlite3.Connection, None, None]:
     """Abre una conexión a SQLite por request y garantiza su cierre al finalizar."""
-    if not DB_PATH.exists():
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"No se encontró la base de datos en: {DB_PATH}",
-        )
 
     # check_same_thread=False permite usar la conexión dentro del pool de hilos de FastAPI
     conexion = sqlite3.connect(DB_PATH, check_same_thread=False)
