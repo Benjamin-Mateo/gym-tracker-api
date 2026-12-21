@@ -1,0 +1,3775 @@
+<!doctype html>
+<html lang="es" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Gym Tracker</title>
+    <meta name="description" content="Registro ágil de entrenamientos de fuerza en modo oscuro, con perfiles múltiples, rutinas editables y cronómetro de descanso." />
+    <meta property="og:title" content="Gym Tracker" />
+    <meta property="og:description" content="Registro ágil de entrenamientos de fuerza en modo oscuro, con perfiles múltiples, rutinas editables y cronómetro de descanso." />
+    <meta property="og:type" content="website" />
+    <meta name="theme-color" content="#090b0f" />
+
+    <!-- Tipografías deportivas y legibles -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS vía CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              display: ['"Barlow Condensed"', 'system-ui', 'sans-serif'],
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+            },
+            colors: {
+              obsidian: {
+                950: '#090b0f',
+                900: '#0e1218',
+                850: '#11151c',
+                800: '#161b24',
+                700: '#1f2631',
+                600: '#2a3444',
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      :root {
+        color-scheme: dark;
+      }
+
+      body {
+        background-color: #090b0f;
+        background-image: radial-gradient(
+          720px circle at 50% -180px,
+          rgba(16, 185, 129, 0.09),
+          transparent 65%
+        );
+        background-attachment: fixed;
+        color: #f1f5f9;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+
+      input[type='number']::-webkit-inner-spin-button,
+      input[type='number']::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      input[type='number'] {
+        -moz-appearance: textfield;
+      }
+
+      input[type='date']::-webkit-calendar-picker-indicator {
+        filter: invert(0.8) sepia(0.2) saturate(2) hue-rotate(115deg);
+        opacity: 0.8;
+        cursor: pointer;
+      }
+
+      @keyframes viewEnter {
+        from {
+          opacity: 0;
+          transform: translateY(8px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .view-enter {
+        animation: viewEnter 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes modalSlideUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .modal-enter {
+        animation: modalSlideUp 190ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes toastIn {
+        from {
+          opacity: 0;
+          transform: translate(-50%, 14px) scale(0.97);
+        }
+        to {
+          opacity: 1;
+          transform: translate(-50%, 0) scale(1);
+        }
+      }
+
+      .toast-enter {
+        animation: toastIn 190ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .view-enter,
+        .modal-enter,
+        .toast-enter {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      :focus-visible {
+        outline: 2px solid #10b981;
+        outline-offset: 2px;
+      }
+
+      /* Scroll sutil para listas largas en modales */
+      .scroll-clean::-webkit-scrollbar {
+        width: 6px;
+      }
+      .scroll-clean::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .scroll-clean::-webkit-scrollbar-thumb {
+        background: #2a3444;
+        border-radius: 9999px;
+      }
+    </style>
+  </head>
+  <body class="font-sans min-h-screen flex flex-col overflow-x-hidden selection:bg-emerald-500/30 selection:text-emerald-100">
+    <!-- ================================================== -->
+    <!-- BARRA SUPERIOR COMPACTA (56px, <=15% en móvil)     -->
+    <!-- ================================================== -->
+    <header class="sticky top-0 z-30 h-14 bg-obsidian-950/90 backdrop-blur-md border-b border-obsidian-700/80">
+      <div class="max-w-5xl mx-auto h-full px-4 sm:px-6 flex items-center justify-between gap-3">
+        <!-- Izquierda: Volver o Marca -->
+        <div class="flex items-center min-w-0">
+          <button
+            id="btn-volver"
+            type="button"
+            onclick="goBack()"
+            class="hidden -ml-2 px-2.5 min-h-[44px] inline-flex items-center gap-1.5 text-sm font-medium text-slate-300 hover:text-white rounded-xl hover:bg-obsidian-800/80 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label="Volver atrás"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+            <span>Volver</span>
+          </button>
+
+          <button
+            id="brand-mark"
+            type="button"
+            onclick="goHome()"
+            class="inline-flex items-center gap-2 min-h-[44px] whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <svg class="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11" />
+            </svg>
+            <span class="font-display font-bold text-xl tracking-wide text-slate-100">Gym Tracker</span>
+          </button>
+        </div>
+
+        <!-- Derecha: Selector de perfil -->
+        <div class="flex items-center gap-2 min-w-0 shrink-0">
+          <button
+            id="btn-profile-switcher"
+            type="button"
+            onclick="openProfilesModal()"
+            class="hidden min-h-[40px] pl-1.5 pr-3 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 inline-flex items-center gap-2 transition-colors max-w-[170px] sm:max-w-[220px] cursor-pointer"
+            aria-label="Gestionar perfiles"
+          >
+            <span
+              id="header-profile-initial"
+              class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 font-display font-bold text-sm flex items-center justify-center shrink-0"
+            >
+              M
+            </span>
+            <span id="header-profile-name" class="text-sm font-medium text-slate-200 truncate">
+              Perfil
+            </span>
+            <svg class="w-3.5 h-3.5 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ================================================== -->
+    <!-- CONTENIDO PRINCIPAL                                -->
+    <!-- ================================================== -->
+    <main class="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+      <!-- Banner de error de API -->
+      <div
+        id="api-error-banner"
+        role="alert"
+        class="hidden mb-6 rounded-2xl bg-red-950/50 border border-red-800/70 px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+      >
+        <div class="flex items-start gap-2.5 min-w-0">
+          <svg class="w-5 h-5 text-red-400 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 8v4M12 16h.01" />
+          </svg>
+          <p id="api-error-message" class="text-sm text-red-200 leading-relaxed">
+            No se pudo conectar con el servidor.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="refreshData()"
+          class="self-start sm:self-auto min-h-[38px] px-3.5 rounded-xl bg-red-900/60 hover:bg-red-800/70 text-xs font-medium text-red-100 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+        >
+          Reintentar
+        </button>
+      </div>
+
+      <!-- ================================================== -->
+      <!-- VISTA: BIENVENIDA (solo sin perfil o perfil nuevo) -->
+      <!-- ================================================== -->
+      <section id="view-welcome" class="app-view hidden" aria-labelledby="title-welcome">
+        <div class="min-h-[calc(100vh-10rem)] flex flex-col justify-center">
+          <div class="max-w-lg mx-auto w-full">
+            <div class="mb-8">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mb-6">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11" />
+                </svg>
+              </div>
+              <h1
+                id="title-welcome"
+                class="font-display font-bold text-5xl sm:text-6xl leading-[0.98] tracking-tight text-slate-50"
+                style="text-wrap: balance;"
+              >
+                Entrená fuerte.<br />Superá cada marca.
+              </h1>
+              <p class="mt-4 text-base text-slate-400 leading-relaxed max-w-md">
+                Creá tu perfil para guardar tus días, rutinas y registros de forma independiente.
+              </p>
+            </div>
+
+            <form
+              id="form-welcome"
+              class="rounded-3xl bg-obsidian-850 border border-obsidian-700 p-6 sm:p-7 space-y-5"
+              novalidate
+            >
+              <div>
+                <label for="input-welcome-name" class="block text-sm font-medium text-slate-200 mb-2">
+                  Nombre del perfil
+                </label>
+                <input
+                  id="input-welcome-name"
+                  type="text"
+                  maxlength="40"
+                  autocomplete="given-name"
+                  placeholder="Ej: Mateo"
+                  class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-base text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none transition-colors"
+                />
+                <p id="welcome-error" class="hidden mt-2 text-xs text-red-400 font-medium">
+                  Ingresá un nombre para crear tu perfil.
+                </p>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full h-12 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <span>Crear perfil y continuar</span>
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- VISTA: CONFIGURAR RUTINA (Plantillas vs Propia)    -->
+      <!-- ================================================== -->
+      <section id="view-setup" class="app-view hidden" aria-labelledby="title-setup">
+        <div class="mb-8">
+          <nav class="text-xs text-slate-400 mb-2 flex items-center gap-1.5" aria-label="Ruta de navegación">
+            <span id="setup-breadcrumb-root">Perfil</span>
+            <span aria-hidden="true">/</span>
+            <span class="text-slate-200">Configurar rutina</span>
+          </nav>
+          <h1
+            id="title-setup"
+            class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-slate-50"
+            style="text-wrap: balance;"
+          >
+            Hola, <span id="setup-user-name" class="text-emerald-400">Atleta</span>
+          </h1>
+          <p class="mt-2 text-sm sm:text-base text-slate-400 max-w-2xl">
+            Elegí una rutina prearmada para arrancar ya mismo o armá tus propios días desde cero. Después podés editar todo.
+          </p>
+        </div>
+
+        <!-- Opción 1: Armar rutina propia -->
+        <button
+          type="button"
+          onclick="openCustomBuilder()"
+          class="w-full text-left rounded-3xl bg-obsidian-850 hover:bg-obsidian-800 border border-emerald-500/35 hover:border-emerald-500/70 p-6 mb-8 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
+        >
+          <div class="flex items-start gap-4 min-w-0">
+            <span class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20h9" />
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+              </svg>
+            </span>
+            <div class="min-w-0">
+              <h2 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-50 leading-none">
+                Armar mi propia rutina
+              </h2>
+              <p class="mt-1.5 text-sm text-slate-400">
+                Elegí qué días de la semana entrenás, nombrá cada bloque y sumá tus ejercicios.
+              </p>
+            </div>
+          </div>
+          <span class="self-start sm:self-center min-h-[40px] px-4 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+            Personalizar
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14M13 5l7 7-7 7" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Opción 2: Plantillas prearmadas -->
+        <div>
+          <h2 class="text-sm font-semibold text-slate-300 mb-4">
+            O empezá con una rutina prearmada
+          </h2>
+          <div id="templates-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Renderizado dinámicamente -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- VISTA: CONSTRUCTOR DE RUTINA PROPIA                -->
+      <!-- ================================================== -->
+      <section id="view-builder" class="app-view hidden" aria-labelledby="title-builder">
+        <div class="mb-7">
+          <nav class="text-xs text-slate-400 mb-2 flex items-center gap-1.5" aria-label="Ruta de navegación">
+            <button type="button" onclick="goToView('setup')" class="hover:text-emerald-400 transition-colors cursor-pointer">
+              Configurar rutina
+            </button>
+            <span aria-hidden="true">/</span>
+            <span class="text-slate-200">Armar mi rutina</span>
+          </nav>
+          <h1
+            id="title-builder"
+            class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-slate-50"
+            style="text-wrap: balance;"
+          >
+            Armá tus días
+          </h1>
+          <p class="mt-2 text-sm text-slate-400">
+            Tocá los días de la semana que entrenás y ponele un nombre a cada uno. Luego vas a poder elegir los ejercicios.
+          </p>
+        </div>
+
+        <!-- Selector de días de la semana -->
+        <div class="mb-7">
+          <p class="text-xs font-medium text-slate-400 mb-3">Días activos</p>
+          <div id="builder-weekdays" class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+            <!-- Renderizado dinámicamente -->
+          </div>
+        </div>
+
+        <!-- Lista de nombres personalizados -->
+        <div id="builder-days-editor" class="rounded-3xl bg-obsidian-850 border border-obsidian-700 p-5 sm:p-6 space-y-4">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <p id="builder-error" class="hidden mt-3 text-xs text-red-400 font-medium"></p>
+
+        <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
+          <button
+            type="button"
+            onclick="goBack()"
+            class="h-12 px-6 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-sm font-medium text-slate-300 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            onclick="saveCustomBuilder()"
+            class="h-12 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-sm font-semibold text-slate-950 transition-all cursor-pointer whitespace-nowrap"
+          >
+            Guardar días y continuar
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- VISTA: PANEL PRINCIPAL (Días del perfil activo)    -->
+      <!-- ================================================== -->
+      <section id="view-home" class="app-view hidden" aria-labelledby="title-home">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+          <div class="min-w-0">
+            <p class="text-sm text-slate-400 mb-1">Tu rutina activa</p>
+            <h1
+              id="title-home"
+              class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-slate-50 truncate"
+            >
+              Hola, <span id="home-user-name" class="text-emerald-400">Atleta</span>
+            </h1>
+            <p id="home-subtitle" class="mt-1.5 text-sm text-slate-400 tabular-nums">
+              0 días configurados
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="openDayFormModal(null)"
+              class="min-h-[42px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span>Agregar día</span>
+            </button>
+            <button
+              type="button"
+              onclick="openDay('__ALL__')"
+              class="min-h-[42px] px-4 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-sm font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Ver todos
+            </button>
+            <button
+              type="button"
+              onclick="goToView('history')"
+              class="min-h-[42px] px-4 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-sm font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Historial
+            </button>
+            <button
+              type="button"
+              onclick="goToView('setup')"
+              class="min-h-[42px] px-3.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-sm font-medium text-slate-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Cambiar rutina
+            </button>
+          </div>
+        </div>
+
+        <!-- Cuadrícula de días del perfil -->
+        <div id="home-days-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <!-- Pie informativo discreto -->
+        <div class="mt-10 pt-5 border-t border-obsidian-700/80 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 tabular-nums">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="home-stat-ejercicios">0 ejercicios en catálogo</span>
+            <span aria-hidden="true">·</span>
+            <span id="home-stat-registros">0 registros totales</span>
+          </div>
+          <button
+            type="button"
+            onclick="openNewExerciseModal(false)"
+            class="min-h-[36px] text-xs font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 transition-colors cursor-pointer"
+          >
+            + Crear ejercicio en catálogo
+          </button>
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- VISTA: EJERCICIOS DEL DÍA (o Ver todos)            -->
+      <!-- ================================================== -->
+      <section id="view-day" class="app-view hidden" aria-labelledby="title-day">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div class="min-w-0">
+            <nav class="text-xs text-slate-400 mb-2 flex items-center gap-1.5 flex-wrap" aria-label="Ruta de navegación">
+              <button type="button" onclick="goHome()" class="hover:text-emerald-400 transition-colors cursor-pointer">
+                Inicio
+              </button>
+              <span aria-hidden="true">/</span>
+              <span id="day-breadcrumb-name" class="text-slate-200 truncate">Día</span>
+            </nav>
+            <div class="flex items-baseline gap-2.5 flex-wrap">
+              <h1
+                id="title-day"
+                class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-slate-50 leading-none"
+                style="text-wrap: balance;"
+              >
+                Empuje
+              </h1>
+              <span id="day-weekday-label" class="text-sm font-medium text-emerald-400"></span>
+            </div>
+            <p id="day-count-label" class="mt-2 text-sm text-slate-400 tabular-nums">
+              0 ejercicios
+            </p>
+          </div>
+
+          <div id="day-actions-bar" class="flex flex-wrap items-center gap-2 shrink-0">
+            <!-- Renderizado según sea un día editable o Ver todos -->
+          </div>
+        </div>
+
+        <!-- Buscador -->
+        <div id="day-search-wrapper" class="relative mb-6">
+          <svg class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="input-search-day"
+            type="search"
+            placeholder="Buscar ejercicio o grupo muscular..."
+            oninput="renderDayExercises()"
+            class="w-full h-12 pl-11 pr-4 rounded-2xl bg-obsidian-850 border border-obsidian-700 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none transition-colors"
+          />
+        </div>
+
+        <div id="day-exercises-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          <!-- Renderizado dinámicamente -->
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- VISTA: CARGAR ENTRENAMIENTO + TIMER + HISTORIAL    -->
+      <!-- ================================================== -->
+      <section id="view-log" class="app-view hidden" aria-labelledby="title-log">
+        <div class="mb-6">
+          <nav class="text-xs text-slate-400 mb-2 flex items-center gap-1.5 flex-wrap" aria-label="Ruta de navegación">
+            <button type="button" onclick="goHome()" class="hover:text-emerald-400 transition-colors cursor-pointer">
+              Inicio
+            </button>
+            <span aria-hidden="true">/</span>
+            <button id="log-breadcrumb-day" type="button" onclick="goBack()" class="hover:text-emerald-400 transition-colors truncate max-w-[140px] cursor-pointer">
+              Día
+            </button>
+            <span aria-hidden="true">/</span>
+            <span id="log-breadcrumb-ex" class="text-slate-200 truncate max-w-[180px]">Ejercicio</span>
+          </nav>
+
+          <p id="log-exercise-group" class="text-sm font-medium text-emerald-400 mb-1">
+            Pecho
+          </p>
+          <h1
+            id="title-log"
+            class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-slate-50"
+            style="text-wrap: balance;"
+          >
+            Press de banca plano
+          </h1>
+        </div>
+
+        <!-- Referencia destacada de sobrecarga progresiva -->
+        <div id="last-record-banner" class="mb-7 rounded-3xl bg-obsidian-850 border border-emerald-500/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 lg:gap-9 items-start">
+          <!-- Columna izquierda: Formulario + Cronómetro -->
+          <div class="lg:col-span-5 space-y-5">
+            <!-- Meta sugerida (series x reps) de la rutina activa -->
+            <div
+              id="log-goal-bar"
+              class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 flex items-center justify-between gap-3"
+            >
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-xs font-medium text-emerald-300">Meta sugerida</span>
+                <span id="log-goal-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 font-mono text-xs font-semibold text-emerald-200 tabular-nums whitespace-nowrap">
+                  4×8
+                </span>
+              </div>
+              <span class="text-xs text-slate-400 whitespace-nowrap">Series precargadas</span>
+            </div>
+
+            <form
+              id="form-log"
+              class="rounded-3xl bg-obsidian-850 border border-obsidian-700 p-5 sm:p-6 space-y-5"
+              novalidate
+            >
+              <div class="flex items-center justify-between gap-2">
+                <h2 class="text-base font-semibold text-slate-100">Registrar hoy</h2>
+                <button
+                  id="btn-repeat-last-inline"
+                  type="button"
+                  onclick="prefillLastRecord()"
+                  class="hidden text-xs font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Repetir marca
+                </button>
+              </div>
+
+              <!-- Peso (kg) con botones rápidos +/- 2.5 -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <label for="input-peso" class="text-sm font-medium text-slate-300">
+                    Peso (kg)
+                  </label>
+                  <span class="text-xs text-slate-500">Pasos de 2.5 kg</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="adjustField('input-peso', -2.5, 0)"
+                    class="w-12 h-12 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-slate-100 font-mono text-sm font-semibold flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+                    aria-label="Restar 2.5 kilos"
+                  >
+                    -2.5
+                  </button>
+                  <input
+                    id="input-peso"
+                    type="number"
+                    inputmode="decimal"
+                    step="0.5"
+                    min="0"
+                    placeholder="0"
+                    required
+                    oninput="updateVolumePreview()"
+                    class="flex-1 min-w-0 h-12 px-2 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-xl font-semibold text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none tabular-nums transition-colors"
+                  />
+                  <button
+                    type="button"
+                    onclick="adjustField('input-peso', 2.5, 0)"
+                    class="w-12 h-12 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-slate-100 font-mono text-sm font-semibold flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+                    aria-label="Sumar 2.5 kilos"
+                  >
+                    +2.5
+                  </button>
+                </div>
+              </div>
+
+              <!-- Repeticiones y Series -->
+              <div class="grid grid-cols-2 gap-3.5">
+                <div>
+                  <label for="input-reps" class="block text-sm font-medium text-slate-300 mb-2">
+                    Repeticiones
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="adjustField('input-reps', -1, 1)"
+                      class="w-11 h-12 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-slate-100 font-mono text-lg flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+                      aria-label="Restar una repetición"
+                    >
+                      −
+                    </button>
+                    <input
+                      id="input-reps"
+                      type="number"
+                      inputmode="numeric"
+                      step="1"
+                      min="1"
+                      placeholder="10"
+                      required
+                      oninput="updateVolumePreview()"
+                      class="flex-1 min-w-0 h-12 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-lg font-semibold text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none tabular-nums transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onclick="adjustField('input-reps', 1, 1)"
+                      class="w-11 h-12 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-slate-100 font-mono text-lg flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+                      aria-label="Sumar una repetición"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="input-series" class="block text-sm font-medium text-slate-300 mb-2">
+                    Series
+                  </label>
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onclick="adjustField('input-series', -1, 1)"
+                      class="w-11 h-12 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-slate-100 font-mono text-lg flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+                      aria-label="Restar una serie"
+                    >
+                      −
+                    </button>
+                    <input
+                      id="input-series"
+                      type="number"
+                      inputmode="numeric"
+                      step="1"
+                      min="1"
+                      placeholder="4"
+                      required
+                      oninput="updateVolumePreview()"
+                      class="flex-1 min-w-0 h-12 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-lg font-semibold text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none tabular-nums transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onclick="adjustField('input-series', 1, 1)"
+                      class="w-11 h-12 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-slate-100 font-mono text-lg flex items-center justify-center active:scale-95 transition-transform cursor-pointer"
+                      aria-label="Sumar una serie"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Fecha -->
+              <div>
+                <label for="input-fecha" class="block text-sm font-medium text-slate-300 mb-2">
+                  Fecha
+                </label>
+                <input
+                  id="input-fecha"
+                  type="date"
+                  required
+                  class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none tabular-nums transition-colors"
+                />
+              </div>
+
+              <div class="flex items-center justify-between text-xs text-slate-400">
+                <span>Volumen total estimado</span>
+                <span id="volume-preview" class="font-mono font-medium text-slate-200 tabular-nums">—</span>
+              </div>
+
+              <p id="log-error" class="hidden text-xs text-red-400 font-medium"></p>
+
+              <button
+                id="btn-submit-log"
+                type="submit"
+                class="w-full h-12 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99] text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span id="btn-submit-log-label">Guardar registro</span>
+              </button>
+            </form>
+
+            <!-- Mini cronómetro de descanso discreto -->
+            <div
+              id="rest-timer-card"
+              class="rounded-3xl bg-obsidian-850 border border-obsidian-700 p-5 transition-colors"
+            >
+              <div class="flex items-center justify-between gap-3 mb-3.5">
+                <div class="flex items-center gap-2">
+                  <svg class="w-4 h-4 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="13" r="8" />
+                    <path d="M12 9v4l2 2M5 3 2 6M22 6l-3-3M10 2h4" />
+                  </svg>
+                  <span class="text-sm font-medium text-slate-200">Descanso</span>
+                </div>
+                <span
+                  id="timer-display"
+                  class="font-mono text-2xl font-semibold text-slate-100 tabular-nums leading-none"
+                >
+                  00:00
+                </span>
+              </div>
+
+              <!-- Barra de progreso sutil -->
+              <div class="h-1.5 w-full rounded-full bg-obsidian-800 overflow-hidden mb-3.5">
+                <div
+                  id="timer-progress-bar"
+                  class="h-full w-0 bg-emerald-500 transition-all duration-300"
+                ></div>
+              </div>
+
+              <!-- Mensaje de alerta al terminar -->
+              <div
+                id="timer-done-alert"
+                role="status"
+                class="hidden mb-3.5 px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-medium text-emerald-300 flex items-center gap-2"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 6 9 17l-5-5" />
+                </svg>
+                <span>Descanso terminado. Listo para la próxima serie.</span>
+              </div>
+
+              <!-- Botones de duración rápida + controles -->
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="startRestTimer(60)"
+                  class="flex-1 min-w-[64px] h-10 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-xs font-mono font-semibold text-slate-200 transition-colors cursor-pointer"
+                >
+                  60s
+                </button>
+                <button
+                  type="button"
+                  onclick="startRestTimer(90)"
+                  class="flex-1 min-w-[64px] h-10 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-xs font-mono font-semibold text-slate-200 transition-colors cursor-pointer"
+                >
+                  90s
+                </button>
+                <button
+                  type="button"
+                  onclick="startRestTimer(120)"
+                  class="flex-1 min-w-[64px] h-10 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-700 text-xs font-mono font-semibold text-slate-200 transition-colors cursor-pointer"
+                >
+                  120s
+                </button>
+                <button
+                  id="btn-timer-toggle"
+                  type="button"
+                  onclick="toggleRestTimer()"
+                  class="hidden h-10 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-medium text-emerald-300 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Pausar
+                </button>
+                <button
+                  id="btn-timer-reset"
+                  type="button"
+                  onclick="resetRestTimer()"
+                  class="hidden h-10 px-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-medium text-slate-400 hover:text-slate-200 transition-colors cursor-pointer whitespace-nowrap"
+                >
+                  Detener
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna derecha: Historial reciente -->
+          <div class="lg:col-span-7">
+            <div class="flex items-baseline justify-between gap-3 mb-4">
+              <h2 class="text-base font-semibold text-slate-100">Historial reciente</h2>
+              <span id="history-count" class="text-xs text-slate-400 tabular-nums">0 registros</span>
+            </div>
+
+            <div id="history-list" class="space-y-4">
+              <!-- Renderizado dinámicamente agrupado por fecha -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================== -->
+      <!-- VISTA: HISTORIAL COMPLETO POR FECHA                -->
+      <!-- ================================================== -->
+      <section id="view-history" class="app-view hidden" aria-labelledby="title-history">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+          <div class="min-w-0">
+            <nav class="text-xs text-slate-400 mb-2 flex items-center gap-1.5" aria-label="Ruta de navegación">
+              <button type="button" onclick="goHome()" class="hover:text-emerald-400 transition-colors cursor-pointer">
+                Inicio
+              </button>
+              <span aria-hidden="true">/</span>
+              <span class="text-slate-200">Historial</span>
+            </nav>
+            <h1
+              id="title-history"
+              class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-slate-50"
+            >
+              Historial de sesiones
+            </h1>
+            <p id="global-history-count" class="mt-1.5 text-sm text-slate-400 tabular-nums">
+              0 registros guardados
+            </p>
+          </div>
+        </div>
+
+        <div class="relative mb-6">
+          <svg class="w-4 h-4 text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            id="input-search-history"
+            type="search"
+            placeholder="Filtrar por ejercicio, grupo muscular o fecha (YYYY-MM-DD)..."
+            oninput="renderGlobalHistoryView()"
+            class="w-full h-12 pl-11 pr-4 rounded-2xl bg-obsidian-850 border border-obsidian-700 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none transition-colors"
+          />
+        </div>
+
+        <div id="global-history-list" class="space-y-4">
+          <!-- Renderizado dinámicamente agrupado por fecha -->
+        </div>
+      </section>
+    </main>
+
+    <!-- ================================================== -->
+    <!-- MODAL: GESTIONAR PERFILES                          -->
+    <!-- ================================================== -->
+    <div
+      id="modal-profiles"
+      class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-profiles-title"
+    >
+      <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeModal('modal-profiles')"></div>
+      <div class="modal-enter relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-obsidian-850 border border-obsidian-700 p-6 shadow-2xl max-h-[88vh] flex flex-col">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-obsidian-600 mx-auto -mt-2 mb-4"></div>
+        <div class="flex items-center justify-between gap-3 mb-5 shrink-0">
+          <div>
+            <h2 id="modal-profiles-title" class="font-display font-bold text-2xl tracking-tight text-slate-50">
+              Perfiles
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Cada perfil conserva sus propios días y rutinas.</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeModal('modal-profiles')"
+            class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-obsidian-800 transition-colors cursor-pointer"
+            aria-label="Cerrar"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div id="profiles-list" class="overflow-y-auto scroll-clean space-y-2 mb-5 -mx-1 px-1">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <!-- Formulario crear nuevo perfil -->
+        <form id="form-create-profile" class="pt-4 border-t border-obsidian-700/80 space-y-3 shrink-0" novalidate>
+          <label for="input-new-profile-name" class="block text-xs font-medium text-slate-300">
+            Crear nuevo perfil
+          </label>
+          <div class="flex items-center gap-2">
+            <input
+              id="input-new-profile-name"
+              type="text"
+              maxlength="40"
+              placeholder="Ej: Valentina"
+              class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+            <button
+              type="submit"
+              class="h-11 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            >
+              Crear
+            </button>
+          </div>
+          <p id="new-profile-error" class="hidden text-xs text-red-400 font-medium"></p>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- MODAL: CREAR / EDITAR DÍA                          -->
+    <!-- ================================================== -->
+    <div
+      id="modal-day-form"
+      class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-day-form-title"
+    >
+      <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeModal('modal-day-form')"></div>
+      <div class="modal-enter relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-obsidian-850 border border-obsidian-700 p-6 shadow-2xl">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-obsidian-600 mx-auto -mt-2 mb-4"></div>
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <h2 id="modal-day-form-title" class="font-display font-bold text-2xl tracking-tight text-slate-50">
+            Agregar día
+          </h2>
+          <button
+            type="button"
+            onclick="closeModal('modal-day-form')"
+            class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-obsidian-800 transition-colors cursor-pointer"
+            aria-label="Cerrar"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <form id="form-day" class="space-y-4" novalidate>
+          <div>
+            <label for="input-day-name" class="block text-sm font-medium text-slate-200 mb-1.5">
+              Nombre del día
+            </label>
+            <input
+              id="input-day-name"
+              type="text"
+              maxlength="40"
+              placeholder="Ej: Pecho y Tríceps, Upper A..."
+              required
+              class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <p class="block text-sm font-medium text-slate-200 mb-2">Día de la semana (opcional)</p>
+            <div id="modal-day-weekdays" class="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+              <!-- Renderizado dinámicamente -->
+            </div>
+          </div>
+
+          <p id="day-form-error" class="hidden text-xs text-red-400 font-medium"></p>
+
+          <div class="pt-2 flex items-center justify-between gap-3">
+            <button
+              id="btn-delete-day"
+              type="button"
+              onclick="deleteEditingDay()"
+              class="hidden h-12 px-4 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-800/60 text-xs font-medium text-red-300 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              Eliminar
+            </button>
+            <div class="flex-1 flex items-center justify-end gap-2">
+              <button
+                type="button"
+                onclick="closeModal('modal-day-form')"
+                class="h-12 px-4 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-medium text-slate-300 transition-colors cursor-pointer"
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                class="h-12 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-sm font-semibold text-slate-950 transition-colors cursor-pointer whitespace-nowrap"
+              >
+                Guardar
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- MODAL: EDITAR EJERCICIOS DE UN DÍA                 -->
+    <!-- ================================================== -->
+    <div
+      id="modal-day-exercises"
+      class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-picker-title"
+    >
+      <div class="fixed inset-0 bg-black/70 backdrop-blur-sm" onclick="closeModal('modal-day-exercises')"></div>
+      <div class="modal-enter relative w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-obsidian-850 border border-obsidian-700 p-6 shadow-2xl max-h-[88vh] flex flex-col">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-obsidian-600 mx-auto -mt-2 mb-4"></div>
+        <div class="flex items-start justify-between gap-3 mb-4 shrink-0">
+          <div class="min-w-0">
+            <h2 id="modal-picker-title" class="font-display font-bold text-2xl tracking-tight text-slate-50 truncate">
+              Ejercicios del día
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Marcá los ejercicios que forman parte de esta sesión.</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeModal('modal-day-exercises')"
+            class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-obsidian-800 transition-colors shrink-0 cursor-pointer"
+            aria-label="Cerrar"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2 mb-3 shrink-0">
+          <input
+            id="input-picker-search"
+            type="search"
+            placeholder="Filtrar ejercicios..."
+            oninput="renderExercisePickerList()"
+            class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-obsidian-800 border border-obsidian-700 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+          />
+          <button
+            type="button"
+            onclick="openNewExerciseModal(true)"
+            class="h-11 px-3.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-emerald-500/40 text-xs font-medium text-emerald-400 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+          >
+            + Nuevo
+          </button>
+        </div>
+
+        <div id="picker-exercises-list" class="overflow-y-auto scroll-clean flex-1 divide-y divide-obsidian-700/60 -mx-2 px-2 mb-4">
+          <!-- Renderizado dinámicamente -->
+        </div>
+
+        <div class="pt-3 border-t border-obsidian-700/80 flex items-center justify-between gap-3 shrink-0">
+          <span id="picker-selected-count" class="text-xs text-slate-400 tabular-nums">0 seleccionados</span>
+          <button
+            type="button"
+            onclick="saveDayExercisePicker()"
+            class="h-11 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-sm font-semibold text-slate-950 transition-colors cursor-pointer whitespace-nowrap"
+          >
+            Listo
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- MODAL: NUEVO EJERCICIO (POST /ejercicios)          -->
+    <!-- ================================================== -->
+    <div
+      id="modal-new-exercise"
+      class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-ex-title"
+    >
+      <div class="fixed inset-0 bg-black/75 backdrop-blur-sm" onclick="closeModal('modal-new-exercise')"></div>
+      <div class="modal-enter relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-obsidian-850 border border-obsidian-700 p-6 shadow-2xl">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-obsidian-600 mx-auto -mt-2 mb-4"></div>
+        <div class="flex items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 id="modal-ex-title" class="font-display font-bold text-2xl tracking-tight text-slate-50">
+              Nuevo ejercicio
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Se guarda en el catálogo general (POST /ejercicios).</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeModal('modal-new-exercise')"
+            class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-obsidian-800 transition-colors cursor-pointer"
+            aria-label="Cerrar"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <form id="form-new-exercise" class="space-y-4" novalidate>
+          <div>
+            <label for="input-ex-name" class="block text-sm font-medium text-slate-200 mb-1.5">
+              Nombre del ejercicio
+            </label>
+            <input
+              id="input-ex-name"
+              type="text"
+              maxlength="80"
+              placeholder="Ej: Aperturas con mancuernas"
+              required
+              class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label for="input-ex-group" class="block text-sm font-medium text-slate-200 mb-1.5">
+              Grupo muscular
+            </label>
+            <input
+              id="input-ex-group"
+              type="text"
+              maxlength="50"
+              placeholder="Ej: Pecho, Espalda, Pierna..."
+              required
+              class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+            <div class="mt-2.5 flex flex-wrap gap-1.5">
+              <button type="button" onclick="setGroupPreset('Pecho')" class="px-2.5 min-h-[32px] rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-300 border border-obsidian-700 transition-colors cursor-pointer">Pecho</button>
+              <button type="button" onclick="setGroupPreset('Hombro')" class="px-2.5 min-h-[32px] rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-300 border border-obsidian-700 transition-colors cursor-pointer">Hombro</button>
+              <button type="button" onclick="setGroupPreset('Tríceps')" class="px-2.5 min-h-[32px] rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-300 border border-obsidian-700 transition-colors cursor-pointer">Tríceps</button>
+              <button type="button" onclick="setGroupPreset('Espalda')" class="px-2.5 min-h-[32px] rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-300 border border-obsidian-700 transition-colors cursor-pointer">Espalda</button>
+              <button type="button" onclick="setGroupPreset('Bíceps')" class="px-2.5 min-h-[32px] rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-300 border border-obsidian-700 transition-colors cursor-pointer">Bíceps</button>
+              <button type="button" onclick="setGroupPreset('Pierna')" class="px-2.5 min-h-[32px] rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-300 border border-obsidian-700 transition-colors cursor-pointer">Pierna</button>
+              <button type="button" onclick="setGroupPreset('Glúteo')" class="px-2.5 min-h-[32px] rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-300 border border-obsidian-700 transition-colors cursor-pointer">Glúteo</button>
+              <button type="button" onclick="setGroupPreset('Core')" class="px-2.5 min-h-[32px] rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-300 border border-obsidian-700 transition-colors cursor-pointer">Core</button>
+            </div>
+          </div>
+
+          <p id="ex-error" class="hidden text-xs text-red-400 font-medium"></p>
+
+          <div class="pt-2 flex items-center gap-3">
+            <button
+              type="button"
+              onclick="closeModal('modal-new-exercise')"
+              class="flex-1 h-12 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-medium text-slate-300 transition-colors cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              id="btn-submit-ex"
+              type="submit"
+              class="flex-1 h-12 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-sm font-semibold text-slate-950 transition-colors cursor-pointer"
+            >
+              Crear ejercicio
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- MODAL: EDITAR REGISTRO (PUT /registros/{id})       -->
+    <!-- ================================================== -->
+    <div
+      id="modal-edit-record"
+      class="hidden fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-edit-record-title"
+    >
+      <div class="fixed inset-0 bg-black/75 backdrop-blur-sm" onclick="closeModal('modal-edit-record')"></div>
+      <div class="modal-enter relative w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-obsidian-850 border border-obsidian-700 p-6 shadow-2xl">
+        <div class="sm:hidden w-10 h-1 rounded-full bg-obsidian-600 mx-auto -mt-2 mb-4"></div>
+        <div class="flex items-start justify-between gap-3 mb-5">
+          <div class="min-w-0">
+            <h2 id="modal-edit-record-title" class="font-display font-bold text-2xl tracking-tight text-slate-50">
+              Editar registro
+            </h2>
+            <p id="edit-record-subtitle" class="text-xs text-emerald-400 mt-0.5 truncate">Ejercicio</p>
+          </div>
+          <button
+            type="button"
+            onclick="closeModal('modal-edit-record')"
+            class="w-10 h-10 rounded-xl flex items-center justify-center text-slate-400 hover:text-white hover:bg-obsidian-800 transition-colors shrink-0 cursor-pointer"
+            aria-label="Cerrar"
+          >
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <form id="form-edit-record" class="space-y-4" novalidate>
+          <div>
+            <label for="edit-input-peso" class="block text-sm font-medium text-slate-200 mb-1.5">
+              Peso (kg)
+            </label>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="adjustField('edit-input-peso', -2.5, 0);updateEditVolumePreview();"
+                class="w-12 h-11 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-slate-100 font-mono text-xs font-semibold flex items-center justify-center cursor-pointer"
+              >
+                -2.5
+              </button>
+              <input
+                id="edit-input-peso"
+                type="number"
+                inputmode="decimal"
+                step="0.5"
+                min="0"
+                required
+                oninput="updateEditVolumePreview()"
+                class="flex-1 min-w-0 h-11 px-2 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-lg font-semibold text-slate-100 focus:border-emerald-500 focus:outline-none tabular-nums"
+              />
+              <button
+                type="button"
+                onclick="adjustField('edit-input-peso', 2.5, 0);updateEditVolumePreview();"
+                class="w-12 h-11 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 hover:border-obsidian-600 text-slate-100 font-mono text-xs font-semibold flex items-center justify-center cursor-pointer"
+              >
+                +2.5
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="edit-input-reps" class="block text-sm font-medium text-slate-200 mb-1.5">
+                Repeticiones
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="adjustField('edit-input-reps', -1, 1);updateEditVolumePreview();"
+                  class="w-10 h-11 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 text-slate-100 font-mono text-base flex items-center justify-center cursor-pointer"
+                >
+                  −
+                </button>
+                <input
+                  id="edit-input-reps"
+                  type="number"
+                  inputmode="numeric"
+                  step="1"
+                  min="1"
+                  required
+                  oninput="updateEditVolumePreview()"
+                  class="flex-1 min-w-0 h-11 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-base font-semibold text-slate-100 focus:border-emerald-500 focus:outline-none tabular-nums"
+                />
+                <button
+                  type="button"
+                  onclick="adjustField('edit-input-reps', 1, 1);updateEditVolumePreview();"
+                  class="w-10 h-11 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 text-slate-100 font-mono text-base flex items-center justify-center cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label for="edit-input-series" class="block text-sm font-medium text-slate-200 mb-1.5">
+                Series
+              </label>
+              <div class="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onclick="adjustField('edit-input-series', -1, 1);updateEditVolumePreview();"
+                  class="w-10 h-11 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 text-slate-100 font-mono text-base flex items-center justify-center cursor-pointer"
+                >
+                  −
+                </button>
+                <input
+                  id="edit-input-series"
+                  type="number"
+                  inputmode="numeric"
+                  step="1"
+                  min="1"
+                  required
+                  oninput="updateEditVolumePreview()"
+                  class="flex-1 min-w-0 h-11 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-base font-semibold text-slate-100 focus:border-emerald-500 focus:outline-none tabular-nums"
+                />
+                <button
+                  type="button"
+                  onclick="adjustField('edit-input-series', 1, 1);updateEditVolumePreview();"
+                  class="w-10 h-11 shrink-0 rounded-xl bg-obsidian-800 border border-obsidian-700 text-slate-100 font-mono text-base flex items-center justify-center cursor-pointer"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label for="edit-input-fecha" class="block text-sm font-medium text-slate-200 mb-1.5">
+              Fecha
+            </label>
+            <input
+              id="edit-input-fecha"
+              type="date"
+              required
+              class="w-full h-11 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none tabular-nums"
+            />
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <span>Volumen estimado</span>
+            <span id="edit-volume-preview" class="font-mono font-medium text-slate-200 tabular-nums">—</span>
+          </div>
+
+          <p id="edit-record-error" class="hidden text-xs text-red-400 font-medium"></p>
+
+          <div class="pt-1 flex items-center gap-3">
+            <button
+              type="button"
+              onclick="closeModal('modal-edit-record')"
+              class="flex-1 h-12 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-sm font-medium text-slate-300 transition-colors cursor-pointer"
+            >
+              Cancelar
+            </button>
+            <button
+              id="btn-save-edit-record"
+              type="submit"
+              class="flex-1 h-12 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-sm font-semibold text-slate-950 transition-colors cursor-pointer"
+            >
+              Guardar cambios
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- TOAST ELEGANTE (con acción opcional)               -->
+    <!-- ================================================== -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] max-w-[calc(100vw-2rem)] px-4 py-3 rounded-2xl bg-obsidian-850 border border-emerald-500/50 shadow-2xl shadow-black/60 flex items-center gap-3"
+    >
+      <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 6 9 17l-5-5" />
+        </svg>
+      </span>
+      <span id="toast-message" class="text-sm font-medium text-slate-100 whitespace-nowrap truncate">Guardado</span>
+      <button
+        id="toast-action-btn"
+        type="button"
+        class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-300 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+      >
+        Descansar 90s
+      </button>
+    </div>
+
+    <script>
+      'use strict';
+
+      // ============================================================
+      // CONSTANTES
+      // ============================================================
+      const STORAGE_KEY_V2 = 'gym_tracker_state_v2';
+      const LEGACY_KEY_NAME = 'gym_tracker_nombre';
+      const WEEKDAYS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
+
+      const ROUTINE_TEMPLATES = [
+        {
+          id: 'ppl',
+          nombre: 'Empuje / Tirón / Pierna',
+          frecuencia: '3 días',
+          descripcion: 'Progreso equilibrado dividiendo patrones de movimiento (6 ejercicios por día).',
+          days: [
+            {
+              weekday: 'Lun',
+              name: 'Empuje',
+              exercises: [
+                { nombre: 'Press de banca plano', grupo_muscular: 'Pecho', meta: '4x6-8' },
+                { nombre: 'Press inclinado con mancuernas', grupo_muscular: 'Pecho', meta: '3x8-10' },
+                { nombre: 'Press militar con barra', grupo_muscular: 'Hombro', meta: '4x8' },
+                { nombre: 'Elevaciones laterales', grupo_muscular: 'Hombro', meta: '3x12-15' },
+                { nombre: 'Aperturas con mancuernas', grupo_muscular: 'Pecho', meta: '3x12' },
+                { nombre: 'Fondos en paralelas', grupo_muscular: 'Tríceps', meta: '3x10-12' },
+              ],
+            },
+            {
+              weekday: 'Mié',
+              name: 'Tirón',
+              exercises: [
+                { nombre: 'Dominadas pronadas', grupo_muscular: 'Espalda', meta: '4x6-8' },
+                { nombre: 'Remo con barra', grupo_muscular: 'Espalda', meta: '4x8-10' },
+                { nombre: 'Jalón al pecho', grupo_muscular: 'Espalda', meta: '3x10-12' },
+                { nombre: 'Face pull en polea', grupo_muscular: 'Hombro', meta: '3x12-15' },
+                { nombre: 'Curl de bíceps con barra Z', grupo_muscular: 'Bíceps', meta: '3x10-12' },
+                { nombre: 'Curl martillo con mancuernas', grupo_muscular: 'Bíceps', meta: '3x12' },
+              ],
+            },
+            {
+              weekday: 'Vie',
+              name: 'Pierna',
+              exercises: [
+                { nombre: 'Sentadilla libre', grupo_muscular: 'Pierna', meta: '4x6-8' },
+                { nombre: 'Prensa de piernas', grupo_muscular: 'Pierna', meta: '4x10' },
+                { nombre: 'Peso muerto rumano', grupo_muscular: 'Pierna', meta: '4x8-10' },
+                { nombre: 'Extensión de cuádriceps', grupo_muscular: 'Pierna', meta: '3x12-15' },
+                { nombre: 'Curl femoral acostado', grupo_muscular: 'Pierna', meta: '3x10-12' },
+                { nombre: 'Elevación de gemelos', grupo_muscular: 'Pierna', meta: '4x15' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'fullbody',
+          nombre: 'Full Body 3 días',
+          frecuencia: '3 días',
+          descripcion: 'Cuerpo completo en cada sesión con básicos variados (6 ejercicios por día).',
+          days: [
+            {
+              weekday: 'Lun',
+              name: 'Full Body A',
+              exercises: [
+                { nombre: 'Sentadilla libre', grupo_muscular: 'Pierna', meta: '4x6-8' },
+                { nombre: 'Press de banca plano', grupo_muscular: 'Pecho', meta: '4x8' },
+                { nombre: 'Remo con barra', grupo_muscular: 'Espalda', meta: '4x8-10' },
+                { nombre: 'Press militar con barra', grupo_muscular: 'Hombro', meta: '3x8-10' },
+                { nombre: 'Curl de bíceps con barra Z', grupo_muscular: 'Bíceps', meta: '3x10-12' },
+                { nombre: 'Elevación de piernas', grupo_muscular: 'Core', meta: '3x12-15' },
+              ],
+            },
+            {
+              weekday: 'Mié',
+              name: 'Full Body B',
+              exercises: [
+                { nombre: 'Peso muerto rumano', grupo_muscular: 'Pierna', meta: '4x8' },
+                { nombre: 'Press inclinado con mancuernas', grupo_muscular: 'Pecho', meta: '4x8-10' },
+                { nombre: 'Dominadas pronadas', grupo_muscular: 'Espalda', meta: '3x8-10' },
+                { nombre: 'Elevaciones laterales', grupo_muscular: 'Hombro', meta: '3x12-15' },
+                { nombre: 'Fondos en paralelas', grupo_muscular: 'Tríceps', meta: '3x10-12' },
+                { nombre: 'Prensa de piernas', grupo_muscular: 'Pierna', meta: '3x12' },
+              ],
+            },
+            {
+              weekday: 'Vie',
+              name: 'Full Body C',
+              exercises: [
+                { nombre: 'Zancadas con mancuernas', grupo_muscular: 'Pierna', meta: '3x10-12' },
+                { nombre: 'Jalón al pecho', grupo_muscular: 'Espalda', meta: '4x10' },
+                { nombre: 'Aperturas con mancuernas', grupo_muscular: 'Pecho', meta: '3x12' },
+                { nombre: 'Curl femoral acostado', grupo_muscular: 'Pierna', meta: '3x10-12' },
+                { nombre: 'Extensión de tríceps en polea', grupo_muscular: 'Tríceps', meta: '3x12' },
+                { nombre: 'Curl martillo con mancuernas', grupo_muscular: 'Bíceps', meta: '3x12' },
+              ],
+            },
+          ],
+        },
+        {
+          id: 'upperlower',
+          nombre: 'Torso / Pierna 4 días',
+          frecuencia: '4 días',
+          descripcion: 'Mayor volumen semanal separando tren superior e inferior (5 a 6 ejercicios por día).',
+          days: [
+            {
+              weekday: 'Lun',
+              name: 'Torso A',
+              exercises: [
+                { nombre: 'Press de banca plano', grupo_muscular: 'Pecho', meta: '4x6-8' },
+                { nombre: 'Remo con barra', grupo_muscular: 'Espalda', meta: '4x8' },
+                { nombre: 'Press militar con barra', grupo_muscular: 'Hombro', meta: '3x8-10' },
+                { nombre: 'Jalón al pecho', grupo_muscular: 'Espalda', meta: '3x10-12' },
+                { nombre: 'Elevaciones laterales', grupo_muscular: 'Hombro', meta: '3x12-15' },
+                { nombre: 'Extensión de tríceps en polea', grupo_muscular: 'Tríceps', meta: '3x12' },
+              ],
+            },
+            {
+              weekday: 'Mar',
+              name: 'Pierna A',
+              exercises: [
+                { nombre: 'Sentadilla libre', grupo_muscular: 'Pierna', meta: '4x6-8' },
+                { nombre: 'Prensa de piernas', grupo_muscular: 'Pierna', meta: '3x10' },
+                { nombre: 'Peso muerto rumano', grupo_muscular: 'Pierna', meta: '3x8-10' },
+                { nombre: 'Extensión de cuádriceps', grupo_muscular: 'Pierna', meta: '3x12-15' },
+                { nombre: 'Elevación de gemelos', grupo_muscular: 'Pierna', meta: '4x15' },
+              ],
+            },
+            {
+              weekday: 'Jue',
+              name: 'Torso B',
+              exercises: [
+                { nombre: 'Press inclinado con mancuernas', grupo_muscular: 'Pecho', meta: '4x8-10' },
+                { nombre: 'Dominadas pronadas', grupo_muscular: 'Espalda', meta: '4x6-8' },
+                { nombre: 'Aperturas con mancuernas', grupo_muscular: 'Pecho', meta: '3x12' },
+                { nombre: 'Remo en polea baja', grupo_muscular: 'Espalda', meta: '3x10-12' },
+                { nombre: 'Face pull en polea', grupo_muscular: 'Hombro', meta: '3x12-15' },
+                { nombre: 'Curl de bíceps con barra Z', grupo_muscular: 'Bíceps', meta: '3x10-12' },
+              ],
+            },
+            {
+              weekday: 'Vie',
+              name: 'Pierna B',
+              exercises: [
+                { nombre: 'Hip thrust con barra', grupo_muscular: 'Glúteo', meta: '4x8-10' },
+                { nombre: 'Zancadas con mancuernas', grupo_muscular: 'Pierna', meta: '3x10-12' },
+                { nombre: 'Curl femoral acostado', grupo_muscular: 'Pierna', meta: '4x10-12' },
+                { nombre: 'Abducción de cadera', grupo_muscular: 'Glúteo', meta: '3x15' },
+                { nombre: 'Elevación de gemelos', grupo_muscular: 'Pierna', meta: '4x15' },
+              ],
+            },
+          ],
+        },
+      ];
+
+      // ============================================================
+      // ESTADO
+      // ============================================================
+      const state = {
+        store: {
+          activeProfileId: null,
+          profiles: [],
+        },
+        view: 'welcome',
+        historyDepth: 0,
+        selectedDayId: null, // id del día del perfil o '__ALL__'
+        selectedExerciseId: null,
+        ejercicios: [],
+        registros: [],
+        loadingEjercicios: false,
+        loadingRegistros: false,
+        // Estado temporal de formularios/modales
+        builderSelectedDays: { Lun: 'Empuje', Mié: 'Tirón', Vie: 'Pierna' },
+        editingDayId: null,
+        editingDayWeekday: null,
+        pickerSelectedIds: new Set(),
+        autoAssignNewExToDay: false,
+        editingProfileId: null,
+        confirmDeleteProfileId: null,
+        editingRecordId: null,
+        editingRecordEjercicioId: null,
+        confirmDeleteRecordId: null,
+      };
+
+      // Estado del cronómetro de descanso
+      const timer = {
+        intervalId: null,
+        totalSeconds: 0,
+        remainingSeconds: 0,
+        running: false,
+      };
+
+      let toastTimer = null;
+
+      // ============================================================
+      // UTILIDADES
+      // ============================================================
+      function uid(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+      }
+
+      function normalizeText(str) {
+        return String(str || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .trim();
+      }
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function getLocalTodayISO() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      }
+
+      function getDaysAgo(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return null;
+        const [y, m, d] = isoDate.split('-').map(Number);
+        const target = new Date(y, m - 1, d);
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((today.getTime() - target.getTime()) / 86400000);
+      }
+
+      function formatFechaExacta(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
+        const [y, m, d] = isoDate.split('-').map(Number);
+        const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        return `${d} ${meses[m - 1]} ${y}`;
+      }
+
+      function formatFechaCorta(isoDate) {
+        if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '';
+        const diff = getDaysAgo(isoDate);
+        const [y, m, d] = isoDate.split('-').map(Number);
+        const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        if (diff === 0) return `Hoy · ${d} ${meses[m - 1]}`;
+        if (diff === 1) return `Ayer · ${d} ${meses[m - 1]}`;
+        return `${d} ${meses[m - 1]} ${y}`;
+      }
+
+      function getDateGroupMeta(isoDate) {
+        const diff = getDaysAgo(isoDate);
+        const exacta = formatFechaExacta(isoDate);
+
+        if (diff === 0) {
+          return {
+            badge: 'Hoy',
+            dateText: exacta,
+            cardClass: 'rounded-2xl bg-obsidian-850 border border-emerald-500/45 overflow-hidden',
+            headerClass: 'px-4 py-2.5 bg-emerald-500/10 border-b border-emerald-500/25 flex items-center justify-between gap-2 flex-wrap',
+            badgeClass: 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500 text-slate-950 whitespace-nowrap',
+            dateClass: 'text-xs font-medium text-emerald-200 tabular-nums',
+            dividerClass: 'divide-y divide-emerald-500/15',
+          };
+        }
+
+        if (diff !== null && diff >= 1 && diff <= 7) {
+          return {
+            badge: diff === 1 ? 'Ayer' : `Hace ${diff} días`,
+            dateText: exacta,
+            cardClass: 'rounded-2xl bg-obsidian-850 border border-sky-500/35 overflow-hidden',
+            headerClass: 'px-4 py-2.5 bg-sky-500/10 border-b border-sky-500/20 flex items-center justify-between gap-2 flex-wrap',
+            badgeClass: 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/20 text-sky-300 border border-sky-500/30 whitespace-nowrap',
+            dateClass: 'text-xs font-medium text-sky-200/80 tabular-nums',
+            dividerClass: 'divide-y divide-sky-500/15',
+          };
+        }
+
+        return {
+          badge: null,
+          dateText: exacta,
+          cardClass: 'rounded-2xl bg-obsidian-850 border border-obsidian-700 overflow-hidden',
+          headerClass: 'px-4 py-2.5 bg-obsidian-800/60 border-b border-obsidian-700/80 flex items-center justify-between gap-2 flex-wrap',
+          badgeClass: '',
+          dateClass: 'text-xs font-semibold text-slate-300 tabular-nums',
+          dividerClass: 'divide-y divide-obsidian-700/60',
+        };
+      }
+
+      function formatPeso(num) {
+        const val = Number(num);
+        if (!Number.isFinite(val)) return '0';
+        return Number.isInteger(val) ? String(val) : val.toFixed(1).replace(/\.0$/, '');
+      }
+
+      function formatVolumen(num) {
+        return Math.round(Number(num) || 0).toLocaleString('es-AR');
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function sortDaysByWeekday(days) {
+        return [...days].sort((a, b) => {
+          const ia = a.weekday ? WEEKDAYS.indexOf(a.weekday) : 99;
+          const ib = b.weekday ? WEEKDAYS.indexOf(b.weekday) : 99;
+          return ia - ib;
+        });
+      }
+
+      function showToast(message, actionLabel = null, onAction = null) {
+        const toast = document.getElementById('toast');
+        const msgEl = document.getElementById('toast-message');
+        const actBtn = document.getElementById('toast-action-btn');
+
+        msgEl.textContent = message;
+        if (actionLabel && typeof onAction === 'function') {
+          actBtn.textContent = actionLabel;
+          actBtn.onclick = () => {
+            toast.classList.add('hidden');
+            onAction();
+          };
+          actBtn.classList.remove('hidden');
+        } else {
+          actBtn.classList.add('hidden');
+          actBtn.onclick = null;
+        }
+
+        toast.classList.remove('hidden', 'toast-enter');
+        void toast.offsetWidth;
+        toast.classList.add('toast-enter');
+
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, actionLabel ? 5000 : 3000);
+      }
+
+      function setApiError(message) {
+        const banner = document.getElementById('api-error-banner');
+        const msgEl = document.getElementById('api-error-message');
+        if (message) {
+          msgEl.textContent = message;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
+      // ============================================================
+      // PERSISTENCIA LOCALSTORAGE (MULTI-PERFIL)
+      // ============================================================
+      function loadLocalStore() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY_V2);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed?.profiles)) {
+              state.store = {
+                activeProfileId: parsed.activeProfileId || null,
+                profiles: parsed.profiles.map((p) => ({
+                  id: p.id || uid('p'),
+                  name: String(p.name || 'Atleta').trim(),
+                  createdAt: p.createdAt || getLocalTodayISO(),
+                  days: Array.isArray(p.days)
+                    ? p.days.map((d) => ({
+                        id: d.id || uid('d'),
+                        weekday: WEEKDAYS.includes(d.weekday) ? d.weekday : null,
+                        name: String(d.name || 'Entrenamiento').trim(),
+                        exerciseIds: Array.isArray(d.exerciseIds)
+                          ? d.exerciseIds.map(Number).filter(Number.isFinite)
+                          : [],
+                        exerciseGoals:
+                          d.exerciseGoals && typeof d.exerciseGoals === 'object'
+                            ? { ...d.exerciseGoals }
+                            : {},
+                      }))
+                    : [],
+                })),
+              };
+              if (
+                state.store.activeProfileId &&
+                !state.store.profiles.some((p) => p.id === state.store.activeProfileId)
+              ) {
+                state.store.activeProfileId = state.store.profiles[0]?.id || null;
+              }
+              return;
+            }
+          }
+
+          // Migración desde la versión anterior si existía nombre guardado
+          const legacyName = (localStorage.getItem(LEGACY_KEY_NAME) || '').trim();
+          if (legacyName) {
+            const profile = {
+              id: uid('p'),
+              name: legacyName,
+              createdAt: getLocalTodayISO(),
+              days: [],
+            };
+            state.store = { activeProfileId: profile.id, profiles: [profile] };
+            saveLocalStore();
+          }
+        } catch (err) {
+          console.warn('Error leyendo localStorage:', err);
+        }
+      }
+
+      function saveLocalStore() {
+        try {
+          localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(state.store));
+        } catch (err) {
+          console.warn('Error guardando en localStorage:', err);
+        }
+      }
+
+      function getActiveProfile() {
+        return state.store.profiles.find((p) => p.id === state.store.activeProfileId) || null;
+      }
+
+      function getActiveDay() {
+        const profile = getActiveProfile();
+        if (!profile || !state.selectedDayId || state.selectedDayId === '__ALL__') return null;
+        return profile.days.find((d) => d.id === state.selectedDayId) || null;
+      }
+
+      function getExerciseById(id) {
+        return state.ejercicios.find((e) => Number(e.id) === Number(id)) || null;
+      }
+
+      function getRecordsForExercise(ejercicioId) {
+        return state.registros
+          .filter((r) => Number(r.ejercicio_id) === Number(ejercicioId))
+          .sort((a, b) => {
+            if (b.fecha !== a.fecha) return b.fecha.localeCompare(a.fecha);
+            return Number(b.id) - Number(a.id);
+          });
+      }
+
+      // ============================================================
+      // API (URLs RELATIVAS PARA FASTAPI)
+      // ============================================================
+      async function fetchEjercicios() {
+        state.loadingEjercicios = true;
+        try {
+          const res = await fetch('/ejercicios', { headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!Array.isArray(data)) throw new Error('Formato inválido');
+          state.ejercicios = data;
+          setApiError(null);
+        } catch (err) {
+          console.error('Error GET /ejercicios:', err);
+          setApiError('No se pudieron cargar los ejercicios desde /ejercicios. Verificá que el backend esté activo.');
+        } finally {
+          state.loadingEjercicios = false;
+          renderCurrentView();
+        }
+      }
+
+      async function fetchRegistros() {
+        state.loadingRegistros = true;
+        try {
+          const res = await fetch('/registros', { headers: { Accept: 'application/json' } });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (!Array.isArray(data)) throw new Error('Formato inválido');
+          state.registros = data;
+          setApiError(null);
+        } catch (err) {
+          console.error('Error GET /registros:', err);
+          setApiError('No se pudo cargar el historial desde /registros.');
+        } finally {
+          state.loadingRegistros = false;
+          renderCurrentView();
+        }
+      }
+
+      async function refreshData() {
+        await Promise.all([fetchEjercicios(), fetchRegistros()]);
+      }
+
+      // ============================================================
+      // NAVEGACIÓN Y HEADER
+      // ============================================================
+      function updateHeader() {
+        const btnVolver = document.getElementById('btn-volver');
+        const brandMark = document.getElementById('brand-mark');
+        const switcher = document.getElementById('btn-profile-switcher');
+        const profile = getActiveProfile();
+
+        const showBack =
+          state.view === 'day' ||
+          state.view === 'log' ||
+          state.view === 'history' ||
+          state.view === 'builder' ||
+          (state.view === 'setup' && profile && profile.days.length > 0);
+
+        if (showBack) {
+          btnVolver.classList.remove('hidden');
+          brandMark.classList.add('hidden');
+        } else {
+          btnVolver.classList.add('hidden');
+          brandMark.classList.remove('hidden');
+        }
+
+        if (profile && state.view !== 'welcome') {
+          switcher.classList.remove('hidden');
+          document.getElementById('header-profile-initial').textContent =
+            (profile.name[0] || 'A').toUpperCase();
+          document.getElementById('header-profile-name').textContent = profile.name;
+        } else {
+          switcher.classList.add('hidden');
+        }
+      }
+
+      function getViewHash(viewName, dayId, exerciseId) {
+        if (viewName === 'welcome') return '#bienvenida';
+        if (viewName === 'setup') return '#configurar';
+        if (viewName === 'builder') return '#armar-rutina';
+        if (viewName === 'history') return '#historial';
+        if (viewName === 'day') {
+          return dayId === '__ALL__' ? '#todos' : `#dia/${encodeURIComponent(dayId || '')}`;
+        }
+        if (viewName === 'log') {
+          return `#ejercicio/${encodeURIComponent(exerciseId ?? '')}`;
+        }
+        return '#inicio';
+      }
+
+      function buildHistoryState(viewName, depth) {
+        return {
+          view: viewName,
+          selectedDayId: state.selectedDayId,
+          selectedExerciseId: state.selectedExerciseId,
+          depth,
+        };
+      }
+
+      function goToView(viewName, options = {}) {
+        const { pushHistory = true, replace = false } = options;
+        state.view = viewName;
+
+        // Sincronizar con la History API del navegador (botón Atrás del mouse / celular)
+        try {
+          const hashUrl = getViewHash(viewName, state.selectedDayId, state.selectedExerciseId);
+          const cur = window.history.state;
+          const isSameEntry =
+            cur &&
+            cur.view === viewName &&
+            cur.selectedDayId === state.selectedDayId &&
+            cur.selectedExerciseId === state.selectedExerciseId;
+
+          if (replace) {
+            const entry = buildHistoryState(viewName, state.historyDepth);
+            window.history.replaceState(entry, '', hashUrl);
+          } else if (pushHistory && !isSameEntry) {
+            state.historyDepth += 1;
+            const entry = buildHistoryState(viewName, state.historyDepth);
+            window.history.pushState(entry, '', hashUrl);
+          }
+        } catch (err) {
+          console.warn('History API no disponible:', err);
+        }
+
+        document.querySelectorAll('.app-view').forEach((el) => {
+          el.classList.add('hidden');
+          el.classList.remove('view-enter');
+        });
+
+        const target = document.getElementById(`view-${viewName}`);
+        if (target) {
+          target.classList.remove('hidden');
+          void target.offsetWidth;
+          target.classList.add('view-enter');
+        }
+
+        updateHeader();
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function goHome(options = {}) {
+        const profile = getActiveProfile();
+        if (!profile) {
+          goToView('welcome', options);
+        } else if (profile.days.length === 0) {
+          goToView('setup', options);
+        } else {
+          goToView('home', options);
+        }
+      }
+
+      function goBack() {
+        // Si hay entradas internas previas en la pila del navegador, usar history.back()
+        // para mantener sincronizado el botón físico Atrás con el botón ← Volver
+        if (state.historyDepth > 0) {
+          window.history.back();
+          return;
+        }
+
+        if (state.view === 'log') {
+          goToView('day', { pushHistory: false, replace: true });
+        } else if (state.view === 'day' || state.view === 'history') {
+          goToView('home', { pushHistory: false, replace: true });
+        } else if (state.view === 'builder') {
+          goToView('setup', { pushHistory: false, replace: true });
+        } else if (state.view === 'setup') {
+          const profile = getActiveProfile();
+          if (profile && profile.days.length > 0) {
+            goToView('home', { pushHistory: false, replace: true });
+          }
+        } else {
+          goHome({ pushHistory: false, replace: true });
+        }
+      }
+
+      window.addEventListener('popstate', (event) => {
+        // Cerrar primero cualquier modal abierto si hubiera uno
+        const modalOrder = ['modal-edit-record', 'modal-new-exercise', 'modal-day-exercises', 'modal-day-form', 'modal-profiles'];
+        for (const id of modalOrder) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            closeModal(id);
+            break;
+          }
+        }
+
+        const profile = getActiveProfile();
+        const entry = event.state;
+
+        if (!entry || !entry.view) {
+          state.historyDepth = 0;
+          goHome({ pushHistory: false });
+          return;
+        }
+
+        state.historyDepth = typeof entry.depth === 'number' && entry.depth >= 0 ? entry.depth : 0;
+        state.selectedDayId = entry.selectedDayId ?? null;
+        state.selectedExerciseId = entry.selectedExerciseId ?? null;
+
+        let targetView = entry.view;
+
+        // Validar consistencia según perfil actual y datos cargados
+        if (!profile) {
+          targetView = 'welcome';
+        } else if (targetView === 'welcome') {
+          targetView = profile.days.length > 0 ? 'home' : 'setup';
+        } else if (targetView === 'day') {
+          const exists =
+            state.selectedDayId === '__ALL__' ||
+            profile.days.some((d) => d.id === state.selectedDayId);
+          if (!exists) targetView = 'home';
+        } else if (targetView === 'log' && state.selectedExerciseId == null) {
+          targetView = 'home';
+        }
+
+        goToView(targetView, { pushHistory: false });
+      });
+
+      function renderCurrentView() {
+        if (state.view === 'setup') renderSetupView();
+        else if (state.view === 'builder') renderBuilderView();
+        else if (state.view === 'home') renderHomeView();
+        else if (state.view === 'day') renderDayView();
+        else if (state.view === 'log') renderLogView();
+        else if (state.view === 'history') renderGlobalHistoryView();
+      }
+
+      // ============================================================
+      // MODALES GENERALES
+      // ============================================================
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        const anyOpen = [...document.querySelectorAll('[role="dialog"]')].some(
+          (m) => !m.classList.contains('hidden')
+        );
+        if (!anyOpen) document.body.style.overflow = '';
+      }
+
+      // ============================================================
+      // GESTIÓN DE PERFILES
+      // ============================================================
+      function openProfilesModal() {
+        state.editingProfileId = null;
+        state.confirmDeleteProfileId = null;
+        document.getElementById('input-new-profile-name').value = '';
+        document.getElementById('new-profile-error').classList.add('hidden');
+        renderProfilesList();
+        openModal('modal-profiles');
+      }
+
+      function renderProfilesList() {
+        const container = document.getElementById('profiles-list');
+        if (!container) return;
+
+        container.innerHTML = state.store.profiles
+          .map((p) => {
+            const isActive = p.id === state.store.activeProfileId;
+            const daysLabel =
+              p.days.length === 0
+                ? 'Sin rutina aún'
+                : `${p.days.length} ${p.days.length === 1 ? 'día' : 'días'}`;
+
+            if (state.editingProfileId === p.id) {
+              return `
+                <div class="rounded-2xl bg-obsidian-800 border border-emerald-500/40 p-3 flex items-center gap-2">
+                  <input
+                    id="edit-profile-input"
+                    type="text"
+                    maxlength="40"
+                    value="${escapeHtml(p.name)}"
+                    class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-obsidian-900 border border-obsidian-600 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault();saveRenameProfile('${p.id}');}"
+                  />
+                  <button
+                    type="button"
+                    onclick="saveRenameProfile('${p.id}')"
+                    class="h-10 px-3 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer"
+                  >
+                    OK
+                  </button>
+                  <button
+                    type="button"
+                    onclick="state.editingProfileId=null;renderProfilesList();"
+                    class="h-10 px-2.5 rounded-xl bg-obsidian-700 text-slate-300 text-xs cursor-pointer"
+                  >
+                    No
+                  </button>
+                </div>
+              `;
+            }
+
+            if (state.confirmDeleteProfileId === p.id) {
+              return `
+                <div class="rounded-2xl bg-red-950/40 border border-red-800/60 p-3.5 flex items-center justify-between gap-2">
+                  <p class="text-xs text-red-200 truncate">¿Eliminar a <strong>${escapeHtml(p.name)}</strong>?</p>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onclick="confirmDeleteProfile('${p.id}')"
+                      class="h-9 px-3 rounded-lg bg-red-600 hover:bg-red-500 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Eliminar
+                    </button>
+                    <button
+                      type="button"
+                      onclick="state.confirmDeleteProfileId=null;renderProfilesList();"
+                      class="h-9 px-2.5 rounded-lg bg-obsidian-800 text-slate-300 text-xs cursor-pointer"
+                    >
+                      Cancelar
+                    </button>
+                  </div>
+                </div>
+              `;
+            }
+
+            return `
+              <div class="rounded-2xl border ${isActive ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-obsidian-800/60 border-obsidian-700'} px-3 py-2.5 flex items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onclick="switchProfile('${p.id}')"
+                  class="flex-1 min-w-0 flex items-center gap-3 text-left cursor-pointer"
+                >
+                  <span class="w-9 h-9 rounded-xl ${isActive ? 'bg-emerald-500 text-slate-950' : 'bg-obsidian-700 text-slate-200'} font-display font-bold text-base flex items-center justify-center shrink-0">
+                    ${escapeHtml((p.name[0] || 'A').toUpperCase())}
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-sm font-semibold text-slate-100 truncate">
+                      ${escapeHtml(p.name)}
+                      ${isActive ? '<span class="ml-1.5 text-xs font-normal text-emerald-400">· Activo</span>' : ''}
+                    </p>
+                    <p class="text-xs text-slate-400 tabular-nums">${daysLabel}</p>
+                  </div>
+                </button>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onclick="state.editingProfileId='${p.id}';state.confirmDeleteProfileId=null;renderProfilesList();setTimeout(()=>document.getElementById('edit-profile-input')?.focus(),30);"
+                    class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-white hover:bg-obsidian-700 transition-colors cursor-pointer"
+                    aria-label="Editar nombre"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+                  </button>
+                  <button
+                    type="button"
+                    onclick="state.confirmDeleteProfileId='${p.id}';state.editingProfileId=null;renderProfilesList();"
+                    class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-400 hover:text-red-400 hover:bg-obsidian-700 transition-colors cursor-pointer"
+                    aria-label="Eliminar perfil"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" /></svg>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      function switchProfile(profileId) {
+        state.store.activeProfileId = profileId;
+        saveLocalStore();
+        closeModal('modal-profiles');
+        const profile = getActiveProfile();
+        showToast(`Perfil activo: ${profile.name}`);
+        goHome();
+      }
+
+      function saveRenameProfile(profileId) {
+        const input = document.getElementById('edit-profile-input');
+        const newName = (input?.value || '').trim();
+        if (!newName) return;
+        const p = state.store.profiles.find((item) => item.id === profileId);
+        if (!p) return;
+        p.name = newName;
+        state.editingProfileId = null;
+        saveLocalStore();
+        renderProfilesList();
+        updateHeader();
+        renderCurrentView();
+        showToast('Nombre actualizado');
+      }
+
+      function confirmDeleteProfile(profileId) {
+        state.store.profiles = state.store.profiles.filter((p) => p.id !== profileId);
+        if (state.store.activeProfileId === profileId) {
+          state.store.activeProfileId = state.store.profiles[0]?.id || null;
+        }
+        state.confirmDeleteProfileId = null;
+        saveLocalStore();
+
+        if (state.store.profiles.length === 0) {
+          closeModal('modal-profiles');
+          goToView('welcome');
+        } else {
+          renderProfilesList();
+          updateHeader();
+          renderCurrentView();
+        }
+        showToast('Perfil eliminado');
+      }
+
+      // ============================================================
+      // VISTA: SETUP (PLANTILLAS vs PROPIA)
+      // ============================================================
+      function formatMetaDisplay(meta) {
+        return String(meta || '').replace(/x/gi, '×').trim();
+      }
+
+      function parseSuggestedSeries(meta) {
+        const match = String(meta || '').trim().match(/^(\d+)\s*[x×]/i);
+        if (!match) return null;
+        const n = parseInt(match[1], 10);
+        return Number.isInteger(n) && n >= 1 ? n : null;
+      }
+
+      function getExerciseGoalForDay(day, ejercicioId) {
+        if (!day || !day.exerciseGoals) return '';
+        return String(day.exerciseGoals[String(ejercicioId)] || '').trim();
+      }
+
+      function renderSetupView() {
+        const profile = getActiveProfile();
+        if (!profile) return;
+        document.getElementById('setup-user-name').textContent = profile.name;
+        document.getElementById('setup-breadcrumb-root').textContent = profile.name;
+
+        const grid = document.getElementById('templates-grid');
+        grid.innerHTML = ROUTINE_TEMPLATES.map((tpl) => {
+          const daysPreviewHtml = tpl.days
+            .map((d) => {
+              const exItems = d.exercises
+                .map(
+                  (ex) => `
+                  <li class="flex items-center justify-between gap-2 py-1 text-xs">
+                    <span class="text-slate-300 truncate">${escapeHtml(ex.nombre)}</span>
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 font-mono text-[11px] font-semibold text-emerald-300 tabular-nums whitespace-nowrap shrink-0">
+                      ${escapeHtml(formatMetaDisplay(ex.meta))}
+                    </span>
+                  </li>`
+                )
+                .join('');
+
+              return `
+                <details class="group rounded-xl bg-obsidian-800/50 border border-obsidian-700/70 px-3 py-2">
+                  <summary class="flex items-center justify-between gap-2 cursor-pointer list-none text-xs font-medium text-slate-200 select-none">
+                    <span class="truncate">
+                      <span class="font-mono text-emerald-400 mr-1">${escapeHtml(d.weekday)}</span>
+                      ${escapeHtml(d.name)}
+                    </span>
+                    <span class="text-[11px] text-slate-400 tabular-nums whitespace-nowrap shrink-0 flex items-center gap-1">
+                      ${d.exercises.length} ej.
+                      <svg class="w-3.5 h-3.5 text-slate-500 group-open:rotate-180 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+                    </span>
+                  </summary>
+                  <ul class="mt-2 pt-2 border-t border-obsidian-700/60 space-y-0.5">
+                    ${exItems}
+                  </ul>
+                </details>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="rounded-3xl bg-obsidian-850 border border-obsidian-700 p-5 sm:p-6 flex flex-col justify-between gap-5">
+              <div>
+                <p class="text-xs font-medium text-emerald-400 tabular-nums">${escapeHtml(tpl.frecuencia)}</p>
+                <h3 class="mt-1 font-display font-bold text-2xl tracking-tight text-slate-50 leading-tight">
+                  ${escapeHtml(tpl.nombre)}
+                </h3>
+                <p class="mt-2 text-xs text-slate-400 leading-relaxed">
+                  ${escapeHtml(tpl.descripcion)}
+                </p>
+                <div class="mt-4 space-y-2">
+                  ${daysPreviewHtml}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                data-template-btn="${tpl.id}"
+                onclick="applyTemplate('${tpl.id}')"
+                class="w-full h-11 px-4 rounded-xl bg-obsidian-800 hover:bg-emerald-500 disabled:opacity-60 disabled:cursor-wait border border-obsidian-600 hover:border-emerald-500 text-sm font-semibold text-slate-100 hover:text-slate-950 transition-colors cursor-pointer"
+              >
+                Usar esta rutina
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      async function applyTemplate(templateId) {
+        const profile = getActiveProfile();
+        const tpl = ROUTINE_TEMPLATES.find((t) => t.id === templateId);
+        if (!profile || !tpl) return;
+
+        // Deshabilitar botones de plantilla mientras se sincroniza el catálogo
+        const buttons = [...document.querySelectorAll('[data-template-btn]')];
+        const clickedBtn = document.querySelector(`[data-template-btn="${templateId}"]`);
+        buttons.forEach((b) => (b.disabled = true));
+        if (clickedBtn) clickedBtn.textContent = 'Preparando ejercicios...';
+
+        try {
+          // Actualizar catálogo desde GET /ejercicios para evitar duplicados
+          try {
+            const resList = await fetch('/ejercicios', { headers: { Accept: 'application/json' } });
+            if (resList.ok) {
+              const latest = await resList.json();
+              if (Array.isArray(latest)) state.ejercicios = latest;
+            }
+          } catch (_err) {
+            // Seguir con el catálogo ya cargado si falla la actualización previa
+          }
+
+          // Mapa por nombre normalizado (minúsculas, sin espacios extra)
+          const byName = new Map();
+          state.ejercicios.forEach((ej) => {
+            byName.set(String(ej.nombre || '').trim().toLowerCase(), ej);
+          });
+
+          let createdCount = 0;
+          const newDays = [];
+
+          for (const d of tpl.days) {
+            const exerciseIds = [];
+            const exerciseGoals = {};
+
+            for (const ex of d.exercises) {
+              const key = ex.nombre.trim().toLowerCase();
+              let found = byName.get(key);
+
+              if (!found) {
+                const resCreate = await fetch('/ejercicios', {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                  body: JSON.stringify({
+                    nombre: ex.nombre,
+                    grupo_muscular: ex.grupo_muscular,
+                  }),
+                });
+                if (!resCreate.ok) {
+                  throw new Error(`No se pudo crear "${ex.nombre}" (HTTP ${resCreate.status})`);
+                }
+                found = await resCreate.json();
+                byName.set(key, found);
+                state.ejercicios.push(found);
+                createdCount += 1;
+              }
+
+              const idNum = Number(found.id);
+              if (!exerciseIds.includes(idNum)) {
+                exerciseIds.push(idNum);
+              }
+              if (ex.meta) {
+                exerciseGoals[String(idNum)] = ex.meta;
+              }
+            }
+
+            newDays.push({
+              id: uid('d'),
+              weekday: d.weekday,
+              name: d.name,
+              exerciseIds,
+              exerciseGoals,
+            });
+          }
+
+          profile.days = newDays;
+          saveLocalStore();
+          setApiError(null);
+
+          const msg =
+            createdCount > 0
+              ? `Rutina "${tpl.nombre}" lista (${createdCount} ${createdCount === 1 ? 'ejercicio nuevo' : 'ejercicios nuevos'})`
+              : `Rutina "${tpl.nombre}" cargada`;
+          showToast(msg);
+          goToView('home', { replace: true });
+        } catch (err) {
+          console.error('Error al cargar plantilla:', err);
+          setApiError('No se pudieron crear todos los ejercicios de la plantilla en /ejercicios. Verificá que el backend esté activo.');
+        } finally {
+          buttons.forEach((b) => (b.disabled = false));
+          if (clickedBtn) clickedBtn.textContent = 'Usar esta rutina';
+        }
+      }
+
+      // ============================================================
+      // VISTA: CONSTRUCTOR DE RUTINA PROPIA
+      // ============================================================
+      function openCustomBuilder() {
+        const profile = getActiveProfile();
+        if (!profile) return;
+
+        if (profile.days.length > 0) {
+          const map = {};
+          profile.days.forEach((d) => {
+            if (d.weekday) map[d.weekday] = d.name;
+          });
+          state.builderSelectedDays = Object.keys(map).length > 0 ? map : { Lun: 'Día 1', Mié: 'Día 2', Vie: 'Día 3' };
+        } else {
+          state.builderSelectedDays = { Lun: 'Pecho y Tríceps', Mié: 'Espalda y Bíceps', Vie: 'Pierna' };
+        }
+
+        document.getElementById('builder-error').classList.add('hidden');
+        goToView('builder');
+      }
+
+      function renderBuilderView() {
+        const wdContainer = document.getElementById('builder-weekdays');
+        wdContainer.innerHTML = WEEKDAYS.map((day) => {
+          const active = Object.prototype.hasOwnProperty.call(state.builderSelectedDays, day);
+          return `
+            <button
+              type="button"
+              onclick="toggleBuilderWeekday('${day}')"
+              class="min-h-[44px] px-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
+                active
+                  ? 'bg-emerald-500 text-slate-950 border-emerald-500'
+                  : 'bg-obsidian-850 text-slate-300 border-obsidian-700 hover:border-obsidian-600'
+              }"
+            >
+              ${day}
+            </button>
+          `;
+        }).join('');
+
+        const activeDays = WEEKDAYS.filter((d) =>
+          Object.prototype.hasOwnProperty.call(state.builderSelectedDays, d)
+        );
+        const editor = document.getElementById('builder-days-editor');
+
+        if (activeDays.length === 0) {
+          editor.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Seleccioná al menos un día de la semana para nombrarlo.</p>`;
+          return;
+        }
+
+        editor.innerHTML = activeDays
+          .map(
+            (day, i) => `
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ${i > 0 ? 'pt-4 border-t border-obsidian-700/70' : ''}">
+              <span class="w-12 text-sm font-mono font-semibold text-emerald-400 shrink-0">${day}</span>
+              <input
+                type="text"
+                maxlength="40"
+                value="${escapeHtml(state.builderSelectedDays[day])}"
+                placeholder="Nombre del día (ej: Upper A, Pierna pesada)"
+                oninput="state.builderSelectedDays['${day}']=this.value"
+                class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              />
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function toggleBuilderWeekday(day) {
+        if (Object.prototype.hasOwnProperty.call(state.builderSelectedDays, day)) {
+          delete state.builderSelectedDays[day];
+        } else {
+          state.builderSelectedDays[day] = `Entrenamiento ${day}`;
+        }
+        renderBuilderView();
+      }
+
+      function saveCustomBuilder() {
+        const profile = getActiveProfile();
+        const errEl = document.getElementById('builder-error');
+        const activeDays = WEEKDAYS.filter((d) =>
+          Object.prototype.hasOwnProperty.call(state.builderSelectedDays, d)
+        );
+
+        if (!profile || activeDays.length === 0) {
+          errEl.textContent = 'Seleccioná al menos un día de entrenamiento.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        errEl.classList.add('hidden');
+        // Conservar ejercicios existentes si el día ya coincidía por weekday
+        const existingByWeekday = new Map();
+        profile.days.forEach((d) => {
+          if (d.weekday) existingByWeekday.set(d.weekday, d);
+        });
+
+        profile.days = activeDays.map((wd) => {
+          const prev = existingByWeekday.get(wd);
+          return {
+            id: prev?.id || uid('d'),
+            weekday: wd,
+            name: (state.builderSelectedDays[wd] || '').trim() || `Entrenamiento ${wd}`,
+            exerciseIds: prev?.exerciseIds ? [...prev.exerciseIds] : [],
+            exerciseGoals: prev?.exerciseGoals ? { ...prev.exerciseGoals } : {},
+          };
+        });
+
+        saveLocalStore();
+        showToast('Días guardados. Ahora agregá ejercicios.');
+        goToView('home');
+      }
+
+      // ============================================================
+      // VISTA: HOME (DÍAS DEL PERFIL)
+      // ============================================================
+      function renderHomeView() {
+        const profile = getActiveProfile();
+        if (!profile) return;
+
+        document.getElementById('home-user-name').textContent = profile.name;
+        const sortedDays = sortDaysByWeekday(profile.days);
+        document.getElementById('home-subtitle').textContent = `${sortedDays.length} ${
+          sortedDays.length === 1 ? 'día configurado' : 'días configurados'
+        }`;
+
+        document.getElementById('home-stat-ejercicios').textContent = `${state.ejercicios.length} ${
+          state.ejercicios.length === 1 ? 'ejercicio' : 'ejercicios'
+        } en catálogo`;
+        document.getElementById('home-stat-registros').textContent = `${state.registros.length} ${
+          state.registros.length === 1 ? 'registro total' : 'registros totales'
+        }`;
+
+        const grid = document.getElementById('home-days-grid');
+
+        if (sortedDays.length === 0) {
+          grid.innerHTML = `
+            <div class="sm:col-span-2 lg:col-span-3 rounded-3xl bg-obsidian-850 border border-obsidian-700 p-8 sm:p-10 text-center">
+              <p class="text-base font-semibold text-slate-200">Todavía no configuraste días de entrenamiento.</p>
+              <p class="mt-1.5 text-sm text-slate-400">Elegí una rutina prearmada o creá tu primer día.</p>
+              <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onclick="goToView('setup')"
+                  class="min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer"
+                >
+                  Elegir rutina
+                </button>
+                <button
+                  type="button"
+                  onclick="openDayFormModal(null)"
+                  class="min-h-[44px] px-5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-obsidian-600 text-slate-200 font-medium text-sm transition-colors cursor-pointer"
+                >
+                  + Agregar día
+                </button>
+              </div>
+            </div>
+          `;
+          return;
+        }
+
+        const todayISO = getLocalTodayISO();
+
+        grid.innerHTML = sortedDays
+          .map((d) => {
+            const validCount = d.exerciseIds.filter((id) => state.ejercicios.length === 0 || getExerciseById(id)).length;
+            const exText =
+              validCount === 0
+                ? 'Sin ejercicios aún'
+                : `${validCount} ${validCount === 1 ? 'ejercicio' : 'ejercicios'}`;
+
+            // Solo marcar como completado hoy si existen registros REALES en /registros para hoy
+            const dayExerciseIdSet = new Set(d.exerciseIds.map(Number));
+            const completedTodayCount = state.registros.filter(
+              (r) => r.fecha === todayISO && dayExerciseIdSet.has(Number(r.ejercicio_id))
+            ).length;
+            const isCompletedToday = completedTodayCount > 0;
+
+            return `
+              <div class="group rounded-3xl bg-obsidian-850 hover:bg-obsidian-800 border ${isCompletedToday ? 'border-emerald-500/45' : 'border-obsidian-700 hover:border-emerald-500/50'} transition-all flex flex-col justify-between min-h-[152px] overflow-hidden">
+                <button
+                  type="button"
+                  onclick="openDay('${d.id}')"
+                  class="flex-1 w-full text-left p-5 pb-4 flex flex-col justify-between cursor-pointer"
+                >
+                  <div class="flex items-start justify-between gap-2 w-full">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="text-xs font-mono font-semibold text-emerald-400">
+                        ${d.weekday ? escapeHtml(d.weekday) : 'Libre'}
+                      </span>
+                      ${
+                        isCompletedToday
+                          ? `<span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-300 whitespace-nowrap">
+                               <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
+                               Completado hoy
+                             </span>`
+                          : ''
+                      }
+                    </div>
+                    <svg class="w-5 h-5 text-slate-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="m9 18 6-6-6-6" />
+                    </svg>
+                  </div>
+
+                  <div class="mt-4">
+                    <h2 class="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-50 leading-none">
+                      ${escapeHtml(d.name)}
+                    </h2>
+                    <p class="mt-2 text-xs text-slate-400 tabular-nums">
+                      ${escapeHtml(exText)}
+                      ${
+                        isCompletedToday
+                          ? `<span class="mx-1 text-slate-600" aria-hidden="true">·</span><span class="text-emerald-400">${completedTodayCount} ${completedTodayCount === 1 ? 'registro hoy' : 'registros hoy'}</span>`
+                          : ''
+                      }
+                    </p>
+                  </div>
+                </button>
+
+                <div class="px-5 py-2.5 border-t border-obsidian-700/60 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onclick="openExercisePickerForDay('${d.id}')"
+                    class="min-h-[34px] text-xs font-medium text-slate-300 hover:text-emerald-400 transition-colors cursor-pointer"
+                  >
+                    Editar ejercicios
+                  </button>
+                  <button
+                    type="button"
+                    onclick="openDayFormModal('${d.id}')"
+                    class="min-h-[34px] text-xs font-medium text-slate-400 hover:text-white transition-colors cursor-pointer"
+                  >
+                    Renombrar
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // ============================================================
+      // MODAL: AGREGAR / EDITAR DÍA
+      // ============================================================
+      function openDayFormModal(dayId) {
+        state.editingDayId = dayId;
+        document.getElementById('day-form-error').classList.add('hidden');
+        const deleteBtn = document.getElementById('btn-delete-day');
+
+        if (dayId) {
+          const profile = getActiveProfile();
+          const day = profile?.days.find((d) => d.id === dayId);
+          if (!day) return;
+          document.getElementById('modal-day-form-title').textContent = 'Editar día';
+          document.getElementById('input-day-name').value = day.name;
+          state.editingDayWeekday = day.weekday;
+          deleteBtn.classList.remove('hidden');
+        } else {
+          document.getElementById('modal-day-form-title').textContent = 'Agregar día';
+          document.getElementById('input-day-name').value = '';
+          state.editingDayWeekday = null;
+          deleteBtn.classList.add('hidden');
+        }
+
+        renderModalDayWeekdays();
+        openModal('modal-day-form');
+        setTimeout(() => document.getElementById('input-day-name').focus(), 80);
+      }
+
+      function renderModalDayWeekdays() {
+        const container = document.getElementById('modal-day-weekdays');
+        container.innerHTML = WEEKDAYS.map((wd) => {
+          const active = state.editingDayWeekday === wd;
+          return `
+            <button
+              type="button"
+              onclick="state.editingDayWeekday=(state.editingDayWeekday==='${wd}'?null:'${wd}');renderModalDayWeekdays();"
+              class="min-h-[38px] rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
+                active
+                  ? 'bg-emerald-500 text-slate-950 border-emerald-500'
+                  : 'bg-obsidian-800 text-slate-300 border-obsidian-700 hover:border-obsidian-600'
+              }"
+            >
+              ${wd}
+            </button>
+          `;
+        }).join('');
+      }
+
+      function deleteEditingDay() {
+        const profile = getActiveProfile();
+        if (!profile || !state.editingDayId) return;
+        profile.days = profile.days.filter((d) => d.id !== state.editingDayId);
+        const deletedCurrent = state.selectedDayId === state.editingDayId;
+        saveLocalStore();
+        closeModal('modal-day-form');
+        showToast('Día eliminado');
+        if (deletedCurrent) {
+          goToView('home');
+        } else {
+          renderCurrentView();
+        }
+      }
+
+      // ============================================================
+      // VISTA: DÍA (LISTA DE EJERCICIOS)
+      // ============================================================
+      function openDay(dayId) {
+        state.selectedDayId = dayId;
+        document.getElementById('input-search-day').value = '';
+        goToView('day');
+      }
+
+      function renderDayView() {
+        const isAll = state.selectedDayId === '__ALL__';
+        const day = getActiveDay();
+
+        if (!isAll && !day) {
+          goToView('home');
+          return;
+        }
+
+        const title = isAll ? 'Todos los ejercicios' : day.name;
+        document.getElementById('title-day').textContent = title;
+        document.getElementById('day-breadcrumb-name').textContent = title;
+        document.getElementById('day-weekday-label').textContent = !isAll && day.weekday ? day.weekday : '';
+
+        const actionsBar = document.getElementById('day-actions-bar');
+        if (isAll) {
+          actionsBar.innerHTML = `
+            <button
+              type="button"
+              onclick="openNewExerciseModal(false)"
+              class="min-h-[42px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+              <span>Nuevo ejercicio</span>
+            </button>
+          `;
+        } else {
+          actionsBar.innerHTML = `
+            <button
+              type="button"
+              onclick="openExercisePickerForDay('${day.id}')"
+              class="min-h-[42px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
+              <span>Editar ejercicios</span>
+            </button>
+            <button
+              type="button"
+              onclick="openDayFormModal('${day.id}')"
+              class="min-h-[42px] px-3.5 rounded-xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 text-sm font-medium text-slate-200 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Editar día
+            </button>
+          `;
+        }
+
+        renderDayExercises();
+      }
+
+      function renderDayExercises() {
+        const container = document.getElementById('day-exercises-grid');
+        const countLabel = document.getElementById('day-count-label');
+        const isAll = state.selectedDayId === '__ALL__';
+        const day = getActiveDay();
+        const query = normalizeText(document.getElementById('input-search-day')?.value || '');
+
+        let list = isAll
+          ? [...state.ejercicios]
+          : day
+          ? day.exerciseIds.map((id) => getExerciseById(id)).filter(Boolean)
+          : [];
+
+        if (query) {
+          list = list.filter(
+            (ej) =>
+              normalizeText(ej.nombre).includes(query) ||
+              normalizeText(ej.grupo_muscular).includes(query)
+          );
+        }
+
+        countLabel.textContent = `${list.length} ${list.length === 1 ? 'ejercicio' : 'ejercicios'}`;
+
+        if (state.loadingEjercicios && state.ejercicios.length === 0) {
+          container.innerHTML = Array.from({ length: 4 })
+            .map(
+              () => `
+              <div class="rounded-2xl bg-obsidian-850 border border-obsidian-700 p-5 h-[80px] flex flex-col justify-center gap-2">
+                <div class="h-4 w-44 rounded bg-obsidian-700"></div>
+                <div class="h-3 w-28 rounded bg-obsidian-800"></div>
+              </div>`
+            )
+            .join('');
+          return;
+        }
+
+        if (list.length === 0) {
+          if (query) {
+            container.innerHTML = `
+              <div class="md:col-span-2 rounded-3xl bg-obsidian-850 border border-obsidian-700 p-8 text-center">
+                <p class="text-base font-medium text-slate-200">No encontramos ejercicios con esa búsqueda.</p>
+                <p class="mt-1 text-sm text-slate-400">Probá otro nombre o creá uno nuevo.</p>
+              </div>
+            `;
+          } else if (isAll) {
+            container.innerHTML = `
+              <div class="md:col-span-2 rounded-3xl bg-obsidian-850 border border-obsidian-700 p-8 sm:p-10 text-center">
+                <p class="text-base font-medium text-slate-200">Tu catálogo de ejercicios está vacío.</p>
+                <p class="mt-1.5 text-sm text-slate-400">Agregá el primero para comenzar.</p>
+                <button
+                  type="button"
+                  onclick="openNewExerciseModal(false)"
+                  class="mt-5 min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer"
+                >
+                  + Nuevo ejercicio
+                </button>
+              </div>
+            `;
+          } else {
+            container.innerHTML = `
+              <div class="md:col-span-2 rounded-3xl bg-obsidian-850 border border-obsidian-700 p-8 sm:p-10 text-center">
+                <p class="text-base font-semibold text-slate-200">Todavía no agregaste ejercicios a este día.</p>
+                <p class="mt-1.5 text-sm text-slate-400">Elegí ejercicios de tu catálogo o creá uno nuevo.</p>
+                <button
+                  type="button"
+                  onclick="openExercisePickerForDay('${day.id}')"
+                  class="mt-5 min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                  <span>Agregar ejercicios</span>
+                </button>
+              </div>
+            `;
+          }
+          return;
+        }
+
+        container.innerHTML = list
+          .map((ej) => {
+            const history = getRecordsForExercise(ej.id);
+            const last = history[0];
+            const goal = !isAll && day ? getExerciseGoalForDay(day, ej.id) : '';
+            const meta = last
+              ? `${escapeHtml(ej.grupo_muscular)} <span class="text-slate-600 mx-1" aria-hidden="true">·</span> <span class="font-mono text-slate-300 tabular-nums">Último: ${formatPeso(last.peso)} kg × ${last.repeticiones}</span>`
+              : `${escapeHtml(ej.grupo_muscular)} <span class="text-slate-600 mx-1" aria-hidden="true">·</span> <span class="text-slate-500">Sin registros aún</span>`;
+
+            return `
+              <button
+                type="button"
+                onclick="openExerciseLog(${Number(ej.id)})"
+                class="group text-left w-full rounded-2xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 hover:border-emerald-500/50 px-5 py-4 min-h-[76px] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer"
+              >
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <h3 class="text-base font-semibold text-slate-100 truncate group-hover:text-white transition-colors">
+                      ${escapeHtml(ej.nombre)}
+                    </h3>
+                    ${
+                      goal
+                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 font-mono text-[11px] font-semibold text-emerald-300 tabular-nums whitespace-nowrap shrink-0">
+                             ${escapeHtml(formatMetaDisplay(goal))}
+                           </span>`
+                        : ''
+                    }
+                  </div>
+                  <p class="mt-1 text-xs text-slate-400 truncate">${meta}</p>
+                </div>
+                <svg class="w-5 h-5 text-slate-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      // ============================================================
+      // MODAL: SELECTOR / EDITOR DE EJERCICIOS DEL DÍA
+      // ============================================================
+      function openExercisePickerForDay(dayId) {
+        const profile = getActiveProfile();
+        const day = profile?.days.find((d) => d.id === dayId);
+        if (!day) return;
+
+        state.editingDayId = dayId;
+        state.pickerSelectedIds = new Set(day.exerciseIds.map(Number));
+        document.getElementById('modal-picker-title').textContent = `Ejercicios · ${day.name}`;
+        document.getElementById('input-picker-search').value = '';
+        renderExercisePickerList();
+        openModal('modal-day-exercises');
+      }
+
+      function renderExercisePickerList() {
+        const container = document.getElementById('picker-exercises-list');
+        const q = normalizeText(document.getElementById('input-picker-search')?.value || '');
+        const items = q
+          ? state.ejercicios.filter(
+              (ej) =>
+                normalizeText(ej.nombre).includes(q) ||
+                normalizeText(ej.grupo_muscular).includes(q)
+            )
+          : state.ejercicios;
+
+        document.getElementById('picker-selected-count').textContent = `${state.pickerSelectedIds.size} ${
+          state.pickerSelectedIds.size === 1 ? 'seleccionado' : 'seleccionados'
+        }`;
+
+        if (items.length === 0) {
+          container.innerHTML = `
+            <div class="py-8 text-center">
+              <p class="text-sm text-slate-300">No hay ejercicios para mostrar.</p>
+              <button
+                type="button"
+                onclick="openNewExerciseModal(true)"
+                class="mt-3 text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4 cursor-pointer"
+              >
+                + Crear ejercicio nuevo
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = items
+          .map((ej) => {
+            const id = Number(ej.id);
+            const checked = state.pickerSelectedIds.has(id);
+            return `
+              <button
+                type="button"
+                onclick="togglePickerExercise(${id})"
+                class="w-full py-3.5 px-2 flex items-center justify-between gap-3 text-left hover:bg-obsidian-800/60 transition-colors cursor-pointer"
+              >
+                <div class="min-w-0">
+                  <p class="text-sm font-medium ${checked ? 'text-white' : 'text-slate-200'} truncate">
+                    ${escapeHtml(ej.nombre)}
+                  </p>
+                  <p class="text-xs text-slate-400">${escapeHtml(ej.grupo_muscular)}</p>
+                </div>
+                <span class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
+                  checked
+                    ? 'bg-emerald-500 border-emerald-500 text-slate-950'
+                    : 'bg-obsidian-900 border-obsidian-600 text-transparent'
+                }">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+                </span>
+              </button>
+            `;
+          })
+          .join('');
+      }
+
+      function togglePickerExercise(id) {
+        if (state.pickerSelectedIds.has(id)) {
+          state.pickerSelectedIds.delete(id);
+        } else {
+          state.pickerSelectedIds.add(id);
+        }
+        renderExercisePickerList();
+      }
+
+      function saveDayExercisePicker() {
+        const profile = getActiveProfile();
+        const day = profile?.days.find((d) => d.id === state.editingDayId);
+        if (!day) return;
+        day.exerciseIds = [...state.pickerSelectedIds];
+        saveLocalStore();
+        closeModal('modal-day-exercises');
+        renderCurrentView();
+        showToast('Ejercicios del día actualizados');
+      }
+
+      // ============================================================
+      // MODAL: NUEVO EJERCICIO (POST /ejercicios)
+      // ============================================================
+      function openNewExerciseModal(autoAssignToPicker) {
+        state.autoAssignNewExToDay = Boolean(autoAssignToPicker);
+        document.getElementById('input-ex-name').value = '';
+        document.getElementById('input-ex-group').value = '';
+        document.getElementById('ex-error').classList.add('hidden');
+        openModal('modal-new-exercise');
+        setTimeout(() => document.getElementById('input-ex-name').focus(), 80);
+      }
+
+      function setGroupPreset(name) {
+        document.getElementById('input-ex-group').value = name;
+      }
+
+      // ============================================================
+      // VISTA: CARGAR ENTRENAMIENTO + SOBRECARGA + HISTORIAL
+      // ============================================================
+      function openExerciseLog(ejercicioId) {
+        state.selectedExerciseId = Number(ejercicioId);
+        document.getElementById('input-peso').value = '';
+        document.getElementById('input-reps').value = '';
+
+        // Si el ejercicio tiene meta sugerida en el día activo (ej. "4x8-10"), precargar series
+        const isAll = state.selectedDayId === '__ALL__';
+        const day = !isAll ? getActiveDay() : null;
+        const goal = day ? getExerciseGoalForDay(day, ejercicioId) : '';
+        const suggestedSeries = parseSuggestedSeries(goal);
+        document.getElementById('input-series').value = suggestedSeries ? String(suggestedSeries) : '';
+
+        document.getElementById('input-fecha').value = getLocalTodayISO();
+        document.getElementById('log-error').classList.add('hidden');
+        updateVolumePreview();
+        goToView('log');
+      }
+
+      function renderLogView() {
+        const ej = getExerciseById(state.selectedExerciseId);
+        if (!ej) {
+          goBack();
+          return;
+        }
+
+        const isAll = state.selectedDayId === '__ALL__';
+        const day = getActiveDay();
+        const dayTitle = isAll ? 'Todos los ejercicios' : day?.name || 'Día';
+
+        document.getElementById('log-breadcrumb-day').textContent = dayTitle;
+        document.getElementById('log-breadcrumb-ex').textContent = ej.nombre;
+        document.getElementById('log-exercise-group').textContent = ej.grupo_muscular;
+        document.getElementById('title-log').textContent = ej.nombre;
+
+        // Mostrar meta sugerida (series × reps) arriba del formulario si existe
+        const goal = !isAll && day ? getExerciseGoalForDay(day, ej.id) : '';
+        const goalBar = document.getElementById('log-goal-bar');
+        const goalBadge = document.getElementById('log-goal-badge');
+        if (goal) {
+          goalBadge.textContent = formatMetaDisplay(goal);
+          goalBar.classList.remove('hidden');
+        } else {
+          goalBar.classList.add('hidden');
+        }
+
+        const records = getRecordsForExercise(ej.id);
+        const banner = document.getElementById('last-record-banner');
+        const btnRepeatInline = document.getElementById('btn-repeat-last-inline');
+
+        if (records.length === 0) {
+          btnRepeatInline.classList.add('hidden');
+          banner.className = 'mb-7 rounded-3xl bg-obsidian-850 border border-obsidian-700 p-5 flex items-center gap-3';
+          banner.innerHTML = `
+            <p class="text-sm text-slate-300">
+              Primera vez en este ejercicio. Cargá tu marca base de hoy para seguir tu sobrecarga progresiva.
+            </p>
+          `;
+        } else {
+          const last = records[0];
+          const bestWeight = Math.max(...records.map((r) => Number(r.peso) || 0));
+          const vol = Number(last.peso) * Number(last.repeticiones) * Number(last.series);
+          btnRepeatInline.classList.remove('hidden');
+
+          banner.className =
+            'mb-7 rounded-3xl bg-obsidian-850 border border-emerald-500/35 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+          banner.innerHTML = `
+            <div class="min-w-0">
+              <p class="text-xs font-medium text-emerald-400">
+                Último registro a superar · ${formatFechaCorta(last.fecha)}
+              </p>
+              <p class="mt-1.5 font-mono text-2xl sm:text-3xl font-semibold text-slate-50 tabular-nums leading-tight">
+                ${formatPeso(last.peso)} kg <span class="text-slate-500 font-normal">×</span> ${Number(last.repeticiones)} <span class="text-slate-500 font-normal">×</span> ${Number(last.series)} series
+              </p>
+              <p class="mt-1.5 text-xs text-slate-400 tabular-nums">
+                Volumen anterior: ${formatVolumen(vol)} kg
+                <span class="mx-1.5 text-slate-600" aria-hidden="true">·</span>
+                Mejor peso: <span class="text-slate-200 font-medium">${formatPeso(bestWeight)} kg</span>
+              </p>
+            </div>
+            <button
+              type="button"
+              onclick="prefillLastRecord()"
+              class="self-start sm:self-center min-h-[42px] px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Repetir marca
+            </button>
+          `;
+        }
+
+        // Historial reciente
+        const countEl = document.getElementById('history-count');
+        const listEl = document.getElementById('history-list');
+        countEl.textContent = `${records.length} ${records.length === 1 ? 'registro' : 'registros'}`;
+
+        if (state.loadingRegistros && state.registros.length === 0) {
+          listEl.innerHTML = `<p class="py-8 text-sm text-slate-400">Cargando historial...</p>`;
+          return;
+        }
+
+        if (records.length === 0) {
+          listEl.innerHTML = `
+            <div class="rounded-2xl bg-obsidian-850 border border-obsidian-700 py-10 px-6 text-center sm:text-left">
+              <p class="text-sm font-medium text-slate-300">Todavía no hay sesiones guardadas.</p>
+              <p class="mt-1 text-xs text-slate-500">Cuando guardes tu primer registro va a aparecer acá agrupado por fecha.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const bestWeight = Math.max(...records.map((r) => Number(r.peso) || 0));
+        const bestId = records.find((r) => Number(r.peso) === bestWeight)?.id;
+        listEl.innerHTML = renderGroupedHistoryHtml(records, false, bestWeight > 0 ? bestId : null);
+      }
+
+      function renderGlobalHistoryView() {
+        const listEl = document.getElementById('global-history-list');
+        const countEl = document.getElementById('global-history-count');
+        const query = normalizeText(document.getElementById('input-search-history')?.value || '');
+
+        const sorted = [...state.registros].sort((a, b) => {
+          if (b.fecha !== a.fecha) return b.fecha.localeCompare(a.fecha);
+          return Number(b.id) - Number(a.id);
+        });
+
+        const filtered = query
+          ? sorted.filter(
+              (r) =>
+                normalizeText(r.nombre_ejercicio).includes(query) ||
+                normalizeText(r.grupo_muscular).includes(query) ||
+                normalizeText(r.fecha).includes(query)
+            )
+          : sorted;
+
+        countEl.textContent = `${filtered.length} ${filtered.length === 1 ? 'registro' : 'registros'}${
+          query ? ' encontrados' : ' guardados'
+        }`;
+
+        if (state.loadingRegistros && state.registros.length === 0) {
+          listEl.innerHTML = `<p class="py-8 text-sm text-slate-400">Cargando historial...</p>`;
+          return;
+        }
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="rounded-3xl bg-obsidian-850 border border-obsidian-700 p-8 sm:p-10 text-center">
+              <p class="text-base font-medium text-slate-200">
+                ${query ? 'No hay registros que coincidan con tu búsqueda.' : 'Todavía no hay registros en tu historial.'}
+              </p>
+              <p class="mt-1.5 text-sm text-slate-400">
+                ${query ? 'Probá con otro nombre o fecha.' : 'Elegí un ejercicio para cargar tu primera serie.'}
+              </p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = renderGroupedHistoryHtml(filtered, true, null);
+      }
+
+      function renderGroupedHistoryHtml(records, showExerciseName, bestRecordId) {
+        const groups = new Map();
+        records.forEach((r) => {
+          const key = r.fecha || 'Sin fecha';
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(r);
+        });
+
+        const datesSorted = [...groups.keys()].sort((a, b) => b.localeCompare(a));
+
+        return datesSorted
+          .map((fecha) => {
+            const items = groups.get(fecha);
+            const meta = getDateGroupMeta(fecha);
+            const sessionVol = items.reduce(
+              (acc, r) => acc + Number(r.peso) * Number(r.repeticiones) * Number(r.series),
+              0
+            );
+            const countText = `${items.length} ${items.length === 1 ? 'registro' : 'registros'}`;
+
+            const rowsHtml = items
+              .map((r) => {
+                const id = Number(r.id);
+                if (state.confirmDeleteRecordId === id) {
+                  return `
+                    <div class="px-4 py-3.5 bg-red-950/35 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <p class="text-xs sm:text-sm text-red-200">
+                        ¿Seguro que querés eliminar este registro?
+                      </p>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <button
+                          type="button"
+                          onclick="confirmDeleteRecord(${id})"
+                          class="min-h-[38px] px-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          Eliminar
+                        </button>
+                        <button
+                          type="button"
+                          onclick="state.confirmDeleteRecordId=null;renderCurrentView();"
+                          class="min-h-[38px] px-3 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 text-xs font-medium text-slate-300 transition-colors cursor-pointer whitespace-nowrap"
+                        >
+                          Cancelar
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }
+
+                const vol = Number(r.peso) * Number(r.repeticiones) * Number(r.series);
+                const isBest = bestRecordId != null && id === Number(bestRecordId);
+                const titleLine = showExerciseName
+                  ? `<p class="text-sm font-semibold text-slate-100 truncate">
+                       ${escapeHtml(r.nombre_ejercicio || 'Ejercicio')}
+                       <span class="font-normal text-xs text-slate-400">· ${escapeHtml(r.grupo_muscular || '')}</span>
+                     </p>`
+                  : isBest
+                  ? `<p class="text-xs font-medium text-emerald-400 mb-0.5">Mejor peso</p>`
+                  : '';
+
+                return `
+                  <div class="px-4 py-3.5 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                      ${titleLine}
+                      <p class="text-xs sm:text-sm text-slate-300 font-mono tabular-nums">
+                        ${Number(r.series)} ${Number(r.series) === 1 ? 'serie' : 'series'} × ${Number(r.repeticiones)} ${Number(r.repeticiones) === 1 ? 'rep' : 'reps'}
+                        <span class="mx-1 text-slate-600" aria-hidden="true">·</span>
+                        <span class="text-slate-400">Vol: ${formatVolumen(vol)} kg</span>
+                      </p>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                      <span class="font-mono text-base sm:text-lg font-semibold text-slate-100 tabular-nums whitespace-nowrap">
+                        ${formatPeso(r.peso)}<span class="text-xs font-medium text-slate-400 ml-0.5">kg</span>
+                      </span>
+                      <div class="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onclick="openEditRecordModal(${id})"
+                          class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                          aria-label="Editar registro"
+                          title="Editar"
+                        >
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M12 20h9" />
+                            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                          </svg>
+                        </button>
+                        <button
+                          type="button"
+                          onclick="state.confirmDeleteRecordId=${id};renderCurrentView();"
+                          class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+                          aria-label="Borrar registro"
+                          title="Borrar"
+                        >
+                          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M3 6h18" />
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                          </svg>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              })
+              .join('');
+
+            return `
+              <div class="${meta.cardClass}">
+                <div class="${meta.headerClass}">
+                  <div class="flex items-center gap-2 min-w-0">
+                    ${meta.badge ? `<span class="${meta.badgeClass}">${escapeHtml(meta.badge)}</span>` : ''}
+                    <span class="${meta.dateClass}">${escapeHtml(meta.dateText)}</span>
+                  </div>
+                  <span class="text-xs text-slate-400 font-mono tabular-nums whitespace-nowrap">
+                    ${countText} · ${formatVolumen(sessionVol)} kg
+                  </span>
+                </div>
+                <div class="${meta.dividerClass}">
+                  ${rowsHtml}
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      // ============================================================
+      // EDITAR / BORRAR REGISTROS (PUT & DELETE /registros/{id})
+      // ============================================================
+      function openEditRecordModal(recordId) {
+        const rec = state.registros.find((r) => Number(r.id) === Number(recordId));
+        if (!rec) return;
+
+        state.editingRecordId = Number(rec.id);
+        state.editingRecordEjercicioId = Number(rec.ejercicio_id);
+        state.confirmDeleteRecordId = null;
+
+        document.getElementById('edit-record-subtitle').textContent =
+          `${rec.nombre_ejercicio || 'Ejercicio'}${rec.grupo_muscular ? ' · ' + rec.grupo_muscular : ''}`;
+        document.getElementById('edit-input-peso').value = formatPeso(rec.peso);
+        document.getElementById('edit-input-reps').value = String(rec.repeticiones);
+        document.getElementById('edit-input-series').value = String(rec.series);
+        document.getElementById('edit-input-fecha').value = rec.fecha || getLocalTodayISO();
+        document.getElementById('edit-record-error').classList.add('hidden');
+        updateEditVolumePreview();
+        openModal('modal-edit-record');
+      }
+
+      function updateEditVolumePreview() {
+        const peso = parseFloat(document.getElementById('edit-input-peso').value);
+        const reps = parseInt(document.getElementById('edit-input-reps').value, 10);
+        const series = parseInt(document.getElementById('edit-input-series').value, 10);
+        const out = document.getElementById('edit-volume-preview');
+
+        if (
+          Number.isFinite(peso) &&
+          peso >= 0 &&
+          Number.isInteger(reps) &&
+          reps > 0 &&
+          Number.isInteger(series) &&
+          series > 0
+        ) {
+          out.textContent = `${formatVolumen(peso * reps * series)} kg`;
+        } else {
+          out.textContent = '—';
+        }
+      }
+
+      async function confirmDeleteRecord(recordId) {
+        try {
+          const res = await fetch(`/registros/${Number(recordId)}`, {
+            method: 'DELETE',
+            headers: { Accept: 'application/json' },
+          });
+          if (!res.ok && res.status !== 204) throw new Error(`HTTP ${res.status}`);
+          state.confirmDeleteRecordId = null;
+          await fetchRegistros();
+          showToast('Registro eliminado');
+        } catch (err) {
+          console.error('Error DELETE /registros/{id}:', err);
+          setApiError('No se pudo eliminar el registro. Revisá la conexión con el backend.');
+        }
+      }
+
+      function prefillLastRecord() {
+        const records = getRecordsForExercise(state.selectedExerciseId);
+        if (records.length === 0) return;
+        const last = records[0];
+        document.getElementById('input-peso').value = formatPeso(last.peso);
+        document.getElementById('input-reps').value = String(last.repeticiones);
+        document.getElementById('input-series').value = String(last.series);
+        updateVolumePreview();
+        showToast('Última marca cargada');
+      }
+
+      function adjustField(inputId, delta, min) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+        const current = parseFloat(input.value);
+        const base = Number.isFinite(current) ? current : min > 0 ? min - delta : 0;
+        const next = Math.max(min, Math.round((base + delta) * 100) / 100);
+        input.value = String(next);
+        updateVolumePreview();
+      }
+
+      function updateVolumePreview() {
+        const peso = parseFloat(document.getElementById('input-peso').value);
+        const reps = parseInt(document.getElementById('input-reps').value, 10);
+        const series = parseInt(document.getElementById('input-series').value, 10);
+        const out = document.getElementById('volume-preview');
+
+        if (
+          Number.isFinite(peso) &&
+          peso >= 0 &&
+          Number.isInteger(reps) &&
+          reps > 0 &&
+          Number.isInteger(series) &&
+          series > 0
+        ) {
+          out.textContent = `${formatVolumen(peso * reps * series)} kg`;
+        } else {
+          out.textContent = '—';
+        }
+      }
+
+      // ============================================================
+      // CRONÓMETRO DE DESCANSO
+      // ============================================================
+      function playTimerDoneTone() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.35);
+        } catch (_err) {
+          // Silencioso si el navegador bloquea audio
+        }
+      }
+
+      function renderTimerUI() {
+        const display = document.getElementById('timer-display');
+        const bar = document.getElementById('timer-progress-bar');
+        const toggleBtn = document.getElementById('btn-timer-toggle');
+        const resetBtn = document.getElementById('btn-timer-reset');
+        const doneAlert = document.getElementById('timer-done-alert');
+        const card = document.getElementById('rest-timer-card');
+
+        display.textContent = formatMMSS(timer.remainingSeconds);
+        const pct =
+          timer.totalSeconds > 0
+            ? Math.min(100, Math.round(((timer.totalSeconds - timer.remainingSeconds) / timer.totalSeconds) * 100))
+            : 0;
+        bar.style.width = `${pct}%`;
+
+        if (timer.totalSeconds > 0 && timer.remainingSeconds > 0) {
+          toggleBtn.classList.remove('hidden');
+          resetBtn.classList.remove('hidden');
+          toggleBtn.textContent = timer.running ? 'Pausar' : 'Reanudar';
+          doneAlert.classList.add('hidden');
+          card.classList.remove('border-emerald-500/60');
+          card.classList.add('border-obsidian-700');
+        } else if (timer.totalSeconds > 0 && timer.remainingSeconds === 0) {
+          toggleBtn.classList.add('hidden');
+          resetBtn.classList.remove('hidden');
+          doneAlert.classList.remove('hidden');
+          card.classList.remove('border-obsidian-700');
+          card.classList.add('border-emerald-500/60');
+        } else {
+          toggleBtn.classList.add('hidden');
+          resetBtn.classList.add('hidden');
+          doneAlert.classList.add('hidden');
+          card.classList.remove('border-emerald-500/60');
+          card.classList.add('border-obsidian-700');
+        }
+      }
+
+      function tickTimer() {
+        if (!timer.running) return;
+        timer.remainingSeconds = Math.max(0, timer.remainingSeconds - 1);
+        if (timer.remainingSeconds === 0) {
+          timer.running = false;
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+          playTimerDoneTone();
+          showToast('Descanso terminado');
+        }
+        renderTimerUI();
+      }
+
+      function startRestTimer(seconds) {
+        clearInterval(timer.intervalId);
+        timer.totalSeconds = seconds;
+        timer.remainingSeconds = seconds;
+        timer.running = true;
+        renderTimerUI();
+        timer.intervalId = setInterval(tickTimer, 1000);
+      }
+
+      function toggleRestTimer() {
+        if (timer.totalSeconds === 0 || timer.remainingSeconds === 0) return;
+        if (timer.running) {
+          timer.running = false;
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+        } else {
+          timer.running = true;
+          timer.intervalId = setInterval(tickTimer, 1000);
+        }
+        renderTimerUI();
+      }
+
+      function resetRestTimer() {
+        clearInterval(timer.intervalId);
+        timer.intervalId = null;
+        timer.totalSeconds = 0;
+        timer.remainingSeconds = 0;
+        timer.running = false;
+        renderTimerUI();
+      }
+
+      // ============================================================
+      // EVENTOS DE FORMULARIOS
+      // ============================================================
+      document.getElementById('form-welcome').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('input-welcome-name');
+        const errEl = document.getElementById('welcome-error');
+        const name = input.value.trim();
+        if (!name) {
+          errEl.classList.remove('hidden');
+          input.focus();
+          return;
+        }
+        errEl.classList.add('hidden');
+        const profile = { id: uid('p'), name, createdAt: getLocalTodayISO(), days: [] };
+        state.store.profiles.push(profile);
+        state.store.activeProfileId = profile.id;
+        saveLocalStore();
+        goToView('setup', { replace: true });
+      });
+
+      document.getElementById('form-create-profile').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('input-new-profile-name');
+        const errEl = document.getElementById('new-profile-error');
+        const name = input.value.trim();
+        if (!name) {
+          errEl.textContent = 'Ingresá un nombre para el nuevo perfil.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+        const profile = { id: uid('p'), name, createdAt: getLocalTodayISO(), days: [] };
+        state.store.profiles.push(profile);
+        state.store.activeProfileId = profile.id;
+        saveLocalStore();
+        closeModal('modal-profiles');
+        showToast(`Perfil "${name}" creado`);
+        goToView('setup', { replace: true });
+      });
+
+      document.getElementById('form-day').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const profile = getActiveProfile();
+        const input = document.getElementById('input-day-name');
+        const errEl = document.getElementById('day-form-error');
+        const name = input.value.trim();
+        if (!profile || !name) {
+          errEl.textContent = 'Escribí un nombre para el día.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+        errEl.classList.add('hidden');
+
+        if (state.editingDayId) {
+          const day = profile.days.find((d) => d.id === state.editingDayId);
+          if (day) {
+            day.name = name;
+            day.weekday = state.editingDayWeekday;
+          }
+          showToast('Día actualizado');
+        } else {
+          profile.days.push({
+            id: uid('d'),
+            weekday: state.editingDayWeekday,
+            name,
+            exerciseIds: [],
+          });
+          showToast('Día agregado');
+        }
+
+        saveLocalStore();
+        closeModal('modal-day-form');
+        renderCurrentView();
+      });
+
+      document.getElementById('form-new-exercise').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('input-ex-name');
+        const groupInput = document.getElementById('input-ex-group');
+        const errEl = document.getElementById('ex-error');
+        const btn = document.getElementById('btn-submit-ex');
+
+        const nombre = nameInput.value.trim();
+        const grupo_muscular = groupInput.value.trim();
+
+        if (!nombre || !grupo_muscular) {
+          errEl.textContent = 'Completá el nombre y el grupo muscular.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+
+        try {
+          const res = await fetch('/ejercicios', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ nombre, grupo_muscular }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const created = await res.json();
+          await fetchEjercicios();
+
+          // Si se creó desde el selector de un día, marcarlo automáticamente
+          if (state.autoAssignNewExToDay && created?.id != null) {
+            state.pickerSelectedIds.add(Number(created.id));
+            renderExercisePickerList();
+          }
+
+          closeModal('modal-new-exercise');
+          showToast('Ejercicio agregado');
+        } catch (err) {
+          console.error('Error POST /ejercicios:', err);
+          errEl.textContent = 'No se pudo guardar el ejercicio. Revisá el backend.';
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Crear ejercicio';
+        }
+      });
+
+      document.getElementById('form-log').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (state.selectedExerciseId == null) return;
+
+        const errEl = document.getElementById('log-error');
+        const btn = document.getElementById('btn-submit-log');
+        const label = document.getElementById('btn-submit-log-label');
+
+        const peso = parseFloat(document.getElementById('input-peso').value);
+        const repeticiones = parseInt(document.getElementById('input-reps').value, 10);
+        const series = parseInt(document.getElementById('input-series').value, 10);
+        const fecha = document.getElementById('input-fecha').value.trim();
+
+        if (
+          !Number.isFinite(peso) ||
+          peso < 0 ||
+          !Number.isInteger(repeticiones) ||
+          repeticiones < 1 ||
+          !Number.isInteger(series) ||
+          series < 1 ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(fecha)
+        ) {
+          errEl.textContent = 'Revisá los valores: peso >= 0, repeticiones y series >= 1, y fecha válida.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        label.textContent = 'Guardando...';
+
+        try {
+          const res = await fetch('/registros', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              ejercicio_id: Number(state.selectedExerciseId),
+              peso,
+              repeticiones,
+              series,
+              fecha,
+            }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          await fetchRegistros();
+          showToast('Registro guardado', 'Descansar 90s', () => startRestTimer(90));
+        } catch (err) {
+          console.error('Error POST /registros:', err);
+          errEl.textContent = 'No se pudo guardar el registro. Revisá el backend.';
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          label.textContent = 'Guardar registro';
+        }
+      });
+
+      document.getElementById('form-edit-record').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (state.editingRecordId == null) return;
+
+        const errEl = document.getElementById('edit-record-error');
+        const btn = document.getElementById('btn-save-edit-record');
+
+        const peso = parseFloat(document.getElementById('edit-input-peso').value);
+        const repeticiones = parseInt(document.getElementById('edit-input-reps').value, 10);
+        const series = parseInt(document.getElementById('edit-input-series').value, 10);
+        const fecha = document.getElementById('edit-input-fecha').value.trim();
+
+        if (
+          !Number.isFinite(peso) ||
+          peso < 0 ||
+          !Number.isInteger(repeticiones) ||
+          repeticiones < 1 ||
+          !Number.isInteger(series) ||
+          series < 1 ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(fecha)
+        ) {
+          errEl.textContent = 'Revisá los valores: peso >= 0, repeticiones y series >= 1, y fecha válida.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+
+        errEl.classList.add('hidden');
+        btn.disabled = true;
+        btn.textContent = 'Guardando...';
+
+        try {
+          const res = await fetch(`/registros/${Number(state.editingRecordId)}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              ejercicio_id: Number(state.editingRecordEjercicioId),
+              peso,
+              repeticiones,
+              series,
+              fecha,
+            }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          await fetchRegistros();
+          closeModal('modal-edit-record');
+          showToast('Registro actualizado');
+        } catch (err) {
+          console.error('Error PUT /registros/{id}:', err);
+          errEl.textContent = 'No se pudo actualizar el registro. Revisá el backend.';
+          errEl.classList.remove('hidden');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Guardar cambios';
+        }
+      });
+
+      // Cerrar el modal más superior con Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key !== 'Escape') return;
+        const order = ['modal-edit-record', 'modal-new-exercise', 'modal-day-exercises', 'modal-day-form', 'modal-profiles'];
+        for (const id of order) {
+          const el = document.getElementById(id);
+          if (el && !el.classList.contains('hidden')) {
+            closeModal(id);
+            break;
+          }
+        }
+      });
+
+      // ============================================================
+      // INICIALIZACIÓN
+      // ============================================================
+      (function init() {
+        loadLocalStore();
+        document.getElementById('input-fecha').value = getLocalTodayISO();
+        renderTimerUI();
+        // Registrar el estado inicial en la History API sin crear entrada duplicada
+        goHome({ replace: true });
+        refreshData();
+      })();
+    </script>
+  </body>
+</html>

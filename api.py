@@ -2,8 +2,8 @@ from datetime import date
 from pathlib import Path
 import sqlite3
 from typing import Generator
-
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Response, status
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, field_validator
 
 # Ruta absoluta al archivo gym.db ubicado junto a api.py
@@ -257,3 +257,105 @@ def crear_registro(
             detail="Error al guardar el registro en la base de datos.",
         ) from exc
 
+@app.put(
+    "/registros/{registro_id}",
+    response_model=RegistroResponse,
+    status_code=status.HTTP_200_OK,
+    summary="Actualizar un registro de entrenamiento",
+)
+def actualizar_registro(
+    registro_id: int,
+    datos: RegistroCreate,
+    db: sqlite3.Connection = Depends(obtener_db),
+) -> dict:
+    """Actualiza un registro existente validando que existan el registro y el ejercicio."""
+    try:
+        cursor_reg = db.execute(
+            "SELECT id FROM registros WHERE id = ?", (registro_id,)
+        )
+        if cursor_reg.fetchone() is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Registro no encontrado.",
+            )
+
+        cursor_ej = db.execute(
+            "SELECT id, nombre, grupo_muscular FROM ejercicios WHERE id = ?",
+            (datos.ejercicio_id,),
+        )
+        ejercicio = cursor_ej.fetchone()
+        if ejercicio is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Ejercicio no encontrado.",
+            )
+
+        db.execute(
+            """
+            UPDATE registros
+            SET ejercicio_id = ?, peso = ?, repeticiones = ?, series = ?, fecha = ?
+            WHERE id = ?
+            """,
+            (
+                datos.ejercicio_id,
+                datos.peso,
+                datos.repeticiones,
+                datos.series,
+                datos.fecha,
+                registro_id,
+            ),
+        )
+        db.commit()
+
+        return {
+            "id": registro_id,
+            "ejercicio_id": datos.ejercicio_id,
+            "nombre_ejercicio": ejercicio["nombre"],
+            "grupo_muscular": ejercicio["grupo_muscular"],
+            "peso": datos.peso,
+            "repeticiones": datos.repeticiones,
+            "series": datos.series,
+            "fecha": datos.fecha,
+        }
+    except HTTPException:
+        raise
+    except sqlite3.Error as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error al actualizar el registro en la base de datos.",
+        ) from exc
+
+
+@app.delete(
+    "/registros/{registro_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Eliminar un registro de entrenamiento",
+)
+def eliminar_registro(
+    registro_id: int,
+    db: sqlite3.Connection = Depends(obtener_db),
+) -> Response:
+    """Elimina un registro por su id."""
+    try:
+        cursor = db.execute("DELETE FROM registros WHERE id = ?", (registro_id,))
+        if cursor.rowcount == 0:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Registro no encontrado.",
+            )
+        db.commit()
+        return Response(status_code=status.HTTP_204_NO_CONTENT)
+    except HTTPException:
+        raise
+    except sqlite3.Error as exc:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error al eliminar el registro en la base de datos.",
+        ) from exc
+
+
+@app.get("/", include_in_schema=False)
+def servir_app():
+    return FileResponse(Path(__file__).resolve().parent / "static" / "index.html")
