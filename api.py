@@ -5,6 +5,7 @@ from typing import Generator
 from fastapi import Depends, FastAPI, HTTPException, Response, status
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field, field_validator
+from fastapi.staticfiles import StaticFiles
 
 # Ruta absoluta al archivo gym.db ubicado junto a api.py
 DB_PATH = Path(__file__).resolve().parent / "gym.db"
@@ -118,7 +119,8 @@ class RegistroResponse(BaseModel):
 # ---------------------------------------------------------------------------
 # Endpoints de ejercicios
 # ---------------------------------------------------------------------------
-
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 @app.get(
     "/ejercicios",
     response_model=list[EjercicioResponse],
