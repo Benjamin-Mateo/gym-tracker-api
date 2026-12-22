@@ -154,7 +154,7 @@
       }
     </style>
   </head>
-  <body class="font-sans min-h-screen flex flex-col overflow-x-hidden selection:bg-emerald-500/30 selection:text-emerald-100">
+  <body class="font-sans min-h-screen flex flex-col overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-100">
     <!-- ================================================== -->
     <!-- BARRA SUPERIOR COMPACTA (56px, <=15% en móvil)     -->
     <!-- ================================================== -->
@@ -181,7 +181,7 @@
             onclick="goHome()"
             class="inline-flex items-center gap-2 min-h-[44px] whitespace-nowrap shrink-0 cursor-pointer"
           >
-            <svg class="w-5 h-5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <svg class="w-5 h-5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11" />
             </svg>
             <span class="font-display font-bold text-xl tracking-wide text-slate-100">Gym Tracker</span>
@@ -199,7 +199,7 @@
           >
             <span
               id="header-profile-initial"
-              class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-400 font-display font-bold text-sm flex items-center justify-center shrink-0"
+              class="w-7 h-7 rounded-lg bg-cyan-500/15 text-cyan-400 font-display font-bold text-sm flex items-center justify-center shrink-0"
             >
               M
             </span>
@@ -249,7 +249,7 @@
         <div class="min-h-[calc(100vh-10rem)] flex flex-col justify-center">
           <div class="max-w-lg mx-auto w-full">
             <div class="mb-8">
-              <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 mb-6">
+              <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 mb-6">
                 <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M6.5 6.5v11M17.5 6.5v11M3.5 9.5v5M20.5 9.5v5M6.5 12h11" />
                 </svg>
@@ -281,7 +281,7 @@
                   maxlength="40"
                   autocomplete="given-name"
                   placeholder="Ej: Mateo"
-                  class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-base text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none transition-colors"
+                  class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-base text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none transition-colors"
                 />
                 <p id="welcome-error" class="hidden mt-2 text-xs text-red-400 font-medium">
                   Ingresá un nombre para crear tu perfil.
@@ -290,7 +290,7 @@
 
               <button
                 type="submit"
-                class="w-full h-12 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+                class="w-full h-12 px-6 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-[0.99] text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <span>Crear perfil y continuar</span>
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -317,7 +317,7 @@
             class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-slate-50"
             style="text-wrap: balance;"
           >
-            Hola, <span id="setup-user-name" class="text-emerald-400">Atleta</span>
+            Hola, <span id="setup-user-name" class="text-cyan-400">Atleta</span>
           </h1>
           <p class="mt-2 text-sm sm:text-base text-slate-400 max-w-2xl">
             Elegí una rutina prearmada para arrancar ya mismo o armá tus propios días desde cero. Después podés editar todo.
@@ -328,10 +328,10 @@
         <button
           type="button"
           onclick="openCustomBuilder()"
-          class="w-full text-left rounded-3xl bg-obsidian-850 hover:bg-obsidian-800 border border-emerald-500/35 hover:border-emerald-500/70 p-6 mb-8 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
+          class="w-full text-left rounded-3xl bg-obsidian-850 hover:bg-obsidian-800 border border-cyan-500/35 hover:border-cyan-500/70 p-6 mb-8 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer"
         >
           <div class="flex items-start gap-4 min-w-0">
-            <span class="w-12 h-12 rounded-2xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+            <span class="w-12 h-12 rounded-2xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M12 20h9" />
                 <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
@@ -346,7 +346,7 @@
               </p>
             </div>
           </div>
-          <span class="self-start sm:self-center min-h-[40px] px-4 rounded-xl bg-emerald-500 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
+          <span class="self-start sm:self-center min-h-[40px] px-4 rounded-xl bg-cyan-500 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 whitespace-nowrap shrink-0">
             Personalizar
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M5 12h14M13 5l7 7-7 7" />
@@ -371,7 +371,7 @@
       <section id="view-builder" class="app-view hidden" aria-labelledby="title-builder">
         <div class="mb-7">
           <nav class="text-xs text-slate-400 mb-2 flex items-center gap-1.5" aria-label="Ruta de navegación">
-            <button type="button" onclick="goToView('setup')" class="hover:text-emerald-400 transition-colors cursor-pointer">
+            <button type="button" onclick="goToView('setup')" class="hover:text-cyan-400 transition-colors cursor-pointer">
               Configurar rutina
             </button>
             <span aria-hidden="true">/</span>
@@ -415,7 +415,7 @@
           <button
             type="button"
             onclick="saveCustomBuilder()"
-            class="h-12 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-sm font-semibold text-slate-950 transition-all cursor-pointer whitespace-nowrap"
+            class="h-12 px-6 rounded-xl bg-cyan-500 hover:bg-cyan-400 active:scale-[0.99] text-sm font-semibold text-slate-950 transition-all cursor-pointer whitespace-nowrap"
           >
             Guardar días y continuar
           </button>
@@ -433,7 +433,7 @@
               id="title-home"
               class="font-display font-bold text-4xl sm:text-5xl tracking-tight text-slate-50 truncate"
             >
-              Hola, <span id="home-user-name" class="text-emerald-400">Atleta</span>
+              Hola, <span id="home-user-name" class="text-cyan-400">Atleta</span>
             </h1>
             <p id="home-subtitle" class="mt-1.5 text-sm text-slate-400 tabular-nums">
               0 días configurados
@@ -444,7 +444,7 @@
             <button
               type="button"
               onclick="openDayFormModal(null)"
-              class="min-h-[42px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              class="min-h-[42px] px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
                 <path d="M12 5v14M5 12h14" />
@@ -490,7 +490,7 @@
           <button
             type="button"
             onclick="openNewExerciseModal(false)"
-            class="min-h-[36px] text-xs font-medium text-emerald-400 hover:text-emerald-300 inline-flex items-center gap-1 transition-colors cursor-pointer"
+            class="min-h-[36px] text-xs font-medium text-cyan-400 hover:text-cyan-300 inline-flex items-center gap-1 transition-colors cursor-pointer"
           >
             + Crear ejercicio en catálogo
           </button>
@@ -504,7 +504,7 @@
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div class="min-w-0">
             <nav class="text-xs text-slate-400 mb-2 flex items-center gap-1.5 flex-wrap" aria-label="Ruta de navegación">
-              <button type="button" onclick="goHome()" class="hover:text-emerald-400 transition-colors cursor-pointer">
+              <button type="button" onclick="goHome()" class="hover:text-cyan-400 transition-colors cursor-pointer">
                 Inicio
               </button>
               <span aria-hidden="true">/</span>
@@ -518,7 +518,7 @@
               >
                 Empuje
               </h1>
-              <span id="day-weekday-label" class="text-sm font-medium text-emerald-400"></span>
+              <span id="day-weekday-label" class="text-sm font-medium text-cyan-400"></span>
             </div>
             <p id="day-count-label" class="mt-2 text-sm text-slate-400 tabular-nums">
               0 ejercicios
@@ -541,7 +541,7 @@
             type="search"
             placeholder="Buscar ejercicio o grupo muscular..."
             oninput="renderDayExercises()"
-            class="w-full h-12 pl-11 pr-4 rounded-2xl bg-obsidian-850 border border-obsidian-700 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none transition-colors"
+            class="w-full h-12 pl-11 pr-4 rounded-2xl bg-obsidian-850 border border-obsidian-700 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none transition-colors"
           />
         </div>
 
@@ -556,18 +556,18 @@
       <section id="view-log" class="app-view hidden" aria-labelledby="title-log">
         <div class="mb-6">
           <nav class="text-xs text-slate-400 mb-2 flex items-center gap-1.5 flex-wrap" aria-label="Ruta de navegación">
-            <button type="button" onclick="goHome()" class="hover:text-emerald-400 transition-colors cursor-pointer">
+            <button type="button" onclick="goHome()" class="hover:text-cyan-400 transition-colors cursor-pointer">
               Inicio
             </button>
             <span aria-hidden="true">/</span>
-            <button id="log-breadcrumb-day" type="button" onclick="goBack()" class="hover:text-emerald-400 transition-colors truncate max-w-[140px] cursor-pointer">
+            <button id="log-breadcrumb-day" type="button" onclick="goBack()" class="hover:text-cyan-400 transition-colors truncate max-w-[140px] cursor-pointer">
               Día
             </button>
             <span aria-hidden="true">/</span>
             <span id="log-breadcrumb-ex" class="text-slate-200 truncate max-w-[180px]">Ejercicio</span>
           </nav>
 
-          <p id="log-exercise-group" class="text-sm font-medium text-emerald-400 mb-1">
+          <p id="log-exercise-group" class="text-sm font-medium text-cyan-400 mb-1">
             Pecho
           </p>
           <h1
@@ -580,7 +580,7 @@
         </div>
 
         <!-- Referencia destacada de sobrecarga progresiva -->
-        <div id="last-record-banner" class="mb-7 rounded-3xl bg-obsidian-850 border border-emerald-500/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div id="last-record-banner" class="mb-7 rounded-3xl bg-obsidian-850 border border-cyan-500/30 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <!-- Renderizado dinámicamente -->
         </div>
 
@@ -590,11 +590,11 @@
             <!-- Meta sugerida (series x reps) de la rutina activa -->
             <div
               id="log-goal-bar"
-              class="hidden rounded-2xl bg-emerald-500/10 border border-emerald-500/30 px-4 py-3 flex items-center justify-between gap-3"
+              class="hidden rounded-2xl bg-cyan-500/10 border border-cyan-500/30 px-4 py-3 flex items-center justify-between gap-3"
             >
               <div class="flex items-center gap-2 min-w-0">
-                <span class="text-xs font-medium text-emerald-300">Meta sugerida</span>
-                <span id="log-goal-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-500/40 font-mono text-xs font-semibold text-emerald-200 tabular-nums whitespace-nowrap">
+                <span class="text-xs font-medium text-cyan-300">Meta sugerida</span>
+                <span id="log-goal-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-500/40 font-mono text-xs font-semibold text-cyan-200 tabular-nums whitespace-nowrap">
                   4×8
                 </span>
               </div>
@@ -612,7 +612,7 @@
                   id="btn-repeat-last-inline"
                   type="button"
                   onclick="prefillLastRecord()"
-                  class="hidden text-xs font-medium text-emerald-400 hover:text-emerald-300 underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
+                  class="hidden text-xs font-medium text-cyan-400 hover:text-cyan-300 underline underline-offset-4 transition-colors whitespace-nowrap cursor-pointer"
                 >
                   Repetir marca
                 </button>
@@ -644,7 +644,7 @@
                     placeholder="0"
                     required
                     oninput="updateVolumePreview()"
-                    class="flex-1 min-w-0 h-12 px-2 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-xl font-semibold text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none tabular-nums transition-colors"
+                    class="flex-1 min-w-0 h-12 px-2 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-xl font-semibold text-slate-100 placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none tabular-nums transition-colors"
                   />
                   <button
                     type="button"
@@ -681,7 +681,7 @@
                       placeholder="10"
                       required
                       oninput="updateVolumePreview()"
-                      class="flex-1 min-w-0 h-12 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-lg font-semibold text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none tabular-nums transition-colors"
+                      class="flex-1 min-w-0 h-12 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-lg font-semibold text-slate-100 placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none tabular-nums transition-colors"
                     />
                     <button
                       type="button"
@@ -716,7 +716,7 @@
                       placeholder="4"
                       required
                       oninput="updateVolumePreview()"
-                      class="flex-1 min-w-0 h-12 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-lg font-semibold text-slate-100 placeholder:text-slate-600 focus:border-emerald-500 focus:outline-none tabular-nums transition-colors"
+                      class="flex-1 min-w-0 h-12 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-lg font-semibold text-slate-100 placeholder:text-slate-600 focus:border-cyan-500 focus:outline-none tabular-nums transition-colors"
                     />
                     <button
                       type="button"
@@ -739,7 +739,7 @@
                   id="input-fecha"
                   type="date"
                   required
-                  class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none tabular-nums transition-colors"
+                  class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none tabular-nums transition-colors"
                 />
               </div>
 
@@ -753,7 +753,7 @@
               <button
                 id="btn-submit-log"
                 type="submit"
-                class="w-full h-12 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99] text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
+                class="w-full h-12 px-6 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99] text-slate-950 font-semibold text-sm inline-flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M20 6 9 17l-5-5" />
@@ -787,7 +787,7 @@
               <div class="h-1.5 w-full rounded-full bg-obsidian-800 overflow-hidden mb-3.5">
                 <div
                   id="timer-progress-bar"
-                  class="h-full w-0 bg-emerald-500 transition-all duration-300"
+                  class="h-full w-0 bg-cyan-500 transition-all duration-300"
                 ></div>
               </div>
 
@@ -795,7 +795,7 @@
               <div
                 id="timer-done-alert"
                 role="status"
-                class="hidden mb-3.5 px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-xs font-medium text-emerald-300 flex items-center gap-2"
+                class="hidden mb-3.5 px-3 py-2 rounded-xl bg-cyan-500/15 border border-cyan-500/40 text-xs font-medium text-cyan-300 flex items-center gap-2"
               >
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M20 6 9 17l-5-5" />
@@ -830,7 +830,7 @@
                   id="btn-timer-toggle"
                   type="button"
                   onclick="toggleRestTimer()"
-                  class="hidden h-10 px-3.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-medium text-emerald-300 transition-colors cursor-pointer whitespace-nowrap"
+                  class="hidden h-10 px-3.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-xs font-medium text-cyan-300 transition-colors cursor-pointer whitespace-nowrap"
                 >
                   Pausar
                 </button>
@@ -867,7 +867,7 @@
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
           <div class="min-w-0">
             <nav class="text-xs text-slate-400 mb-2 flex items-center gap-1.5" aria-label="Ruta de navegación">
-              <button type="button" onclick="goHome()" class="hover:text-emerald-400 transition-colors cursor-pointer">
+              <button type="button" onclick="goHome()" class="hover:text-cyan-400 transition-colors cursor-pointer">
                 Inicio
               </button>
               <span aria-hidden="true">/</span>
@@ -895,7 +895,7 @@
             type="search"
             placeholder="Filtrar por ejercicio, grupo muscular o fecha (YYYY-MM-DD)..."
             oninput="renderGlobalHistoryView()"
-            class="w-full h-12 pl-11 pr-4 rounded-2xl bg-obsidian-850 border border-obsidian-700 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none transition-colors"
+            class="w-full h-12 pl-11 pr-4 rounded-2xl bg-obsidian-850 border border-obsidian-700 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none transition-colors"
           />
         </div>
 
@@ -950,11 +950,11 @@
               type="text"
               maxlength="40"
               placeholder="Ej: Valentina"
-              class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
             />
             <button
               type="submit"
-              class="h-11 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+              class="h-11 px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer"
             >
               Crear
             </button>
@@ -1002,7 +1002,7 @@
               maxlength="40"
               placeholder="Ej: Pecho y Tríceps, Upper A..."
               required
-              class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
             />
           </div>
 
@@ -1034,7 +1034,7 @@
               </button>
               <button
                 type="submit"
-                class="h-12 px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-sm font-semibold text-slate-950 transition-colors cursor-pointer whitespace-nowrap"
+                class="h-12 px-5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-sm font-semibold text-slate-950 transition-colors cursor-pointer whitespace-nowrap"
               >
                 Guardar
               </button>
@@ -1080,12 +1080,12 @@
             type="search"
             placeholder="Filtrar ejercicios..."
             oninput="renderExercisePickerList()"
-            class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-obsidian-800 border border-obsidian-700 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+            class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-obsidian-800 border border-obsidian-700 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
           />
           <button
             type="button"
             onclick="openNewExerciseModal(true)"
-            class="h-11 px-3.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-emerald-500/40 text-xs font-medium text-emerald-400 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+            class="h-11 px-3.5 rounded-xl bg-obsidian-800 hover:bg-obsidian-700 border border-cyan-500/40 text-xs font-medium text-cyan-400 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
           >
             + Nuevo
           </button>
@@ -1100,7 +1100,7 @@
           <button
             type="button"
             onclick="saveDayExercisePicker()"
-            class="h-11 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-sm font-semibold text-slate-950 transition-colors cursor-pointer whitespace-nowrap"
+            class="h-11 px-6 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-sm font-semibold text-slate-950 transition-colors cursor-pointer whitespace-nowrap"
           >
             Listo
           </button>
@@ -1149,7 +1149,7 @@
               maxlength="80"
               placeholder="Ej: Aperturas con mancuernas"
               required
-              class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
             />
           </div>
 
@@ -1163,7 +1163,7 @@
               maxlength="50"
               placeholder="Ej: Pecho, Espalda, Pierna..."
               required
-              class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+              class="w-full h-12 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
             />
             <div class="mt-2.5 flex flex-wrap gap-1.5">
               <button type="button" onclick="setGroupPreset('Pecho')" class="px-2.5 min-h-[32px] rounded-lg bg-obsidian-800 hover:bg-obsidian-700 text-xs text-slate-300 border border-obsidian-700 transition-colors cursor-pointer">Pecho</button>
@@ -1190,7 +1190,7 @@
             <button
               id="btn-submit-ex"
               type="submit"
-              class="flex-1 h-12 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-sm font-semibold text-slate-950 transition-colors cursor-pointer"
+              class="flex-1 h-12 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-60 text-sm font-semibold text-slate-950 transition-colors cursor-pointer"
             >
               Crear ejercicio
             </button>
@@ -1217,7 +1217,7 @@
             <h2 id="modal-edit-record-title" class="font-display font-bold text-2xl tracking-tight text-slate-50">
               Editar registro
             </h2>
-            <p id="edit-record-subtitle" class="text-xs text-emerald-400 mt-0.5 truncate">Ejercicio</p>
+            <p id="edit-record-subtitle" class="text-xs text-cyan-400 mt-0.5 truncate">Ejercicio</p>
           </div>
           <button
             type="button"
@@ -1250,7 +1250,7 @@
                 min="0"
                 required
                 oninput="updateEditVolumePreview()"
-                class="flex-1 min-w-0 h-11 px-2 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-lg font-semibold text-slate-100 focus:border-emerald-500 focus:outline-none tabular-nums"
+                class="flex-1 min-w-0 h-11 px-2 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-lg font-semibold text-slate-100 focus:border-cyan-500 focus:outline-none tabular-nums"
               />
               <button
                 type="button"
@@ -1283,7 +1283,7 @@
                   min="1"
                   required
                   oninput="updateEditVolumePreview()"
-                  class="flex-1 min-w-0 h-11 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-base font-semibold text-slate-100 focus:border-emerald-500 focus:outline-none tabular-nums"
+                  class="flex-1 min-w-0 h-11 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-base font-semibold text-slate-100 focus:border-cyan-500 focus:outline-none tabular-nums"
                 />
                 <button
                   type="button"
@@ -1315,7 +1315,7 @@
                   min="1"
                   required
                   oninput="updateEditVolumePreview()"
-                  class="flex-1 min-w-0 h-11 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-base font-semibold text-slate-100 focus:border-emerald-500 focus:outline-none tabular-nums"
+                  class="flex-1 min-w-0 h-11 px-1 rounded-xl bg-obsidian-800 border border-obsidian-600 text-center font-mono text-base font-semibold text-slate-100 focus:border-cyan-500 focus:outline-none tabular-nums"
                 />
                 <button
                   type="button"
@@ -1336,7 +1336,7 @@
               id="edit-input-fecha"
               type="date"
               required
-              class="w-full h-11 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 font-mono text-sm text-slate-100 focus:border-emerald-500 focus:outline-none tabular-nums"
+              class="w-full h-11 px-4 rounded-xl bg-obsidian-800 border border-obsidian-600 font-mono text-sm text-slate-100 focus:border-cyan-500 focus:outline-none tabular-nums"
             />
           </div>
 
@@ -1358,7 +1358,7 @@
             <button
               id="btn-save-edit-record"
               type="submit"
-              class="flex-1 h-12 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-sm font-semibold text-slate-950 transition-colors cursor-pointer"
+              class="flex-1 h-12 rounded-xl bg-cyan-500 hover:bg-cyan-400 disabled:opacity-60 text-sm font-semibold text-slate-950 transition-colors cursor-pointer"
             >
               Guardar cambios
             </button>
@@ -1374,9 +1374,9 @@
       id="toast"
       role="status"
       aria-live="polite"
-      class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] max-w-[calc(100vw-2rem)] px-4 py-3 rounded-2xl bg-obsidian-850 border border-emerald-500/50 shadow-2xl shadow-black/60 flex items-center gap-3"
+      class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-[70] max-w-[calc(100vw-2rem)] px-4 py-3 rounded-2xl bg-obsidian-850 border border-cyan-500/50 shadow-2xl shadow-black/60 flex items-center gap-3"
     >
-      <span class="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
+      <span class="w-5 h-5 rounded-full bg-cyan-500/15 text-cyan-400 flex items-center justify-center shrink-0">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M20 6 9 17l-5-5" />
         </svg>
@@ -1385,7 +1385,7 @@
       <button
         id="toast-action-btn"
         type="button"
-        class="hidden px-2.5 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-xs font-semibold text-emerald-300 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
+        class="hidden px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/25 text-xs font-semibold text-cyan-300 whitespace-nowrap shrink-0 transition-colors cursor-pointer"
       >
         Descansar 90s
       </button>
@@ -1648,11 +1648,11 @@
           return {
             badge: 'Hoy',
             dateText: exacta,
-            cardClass: 'rounded-2xl bg-obsidian-850 border border-emerald-500/45 overflow-hidden',
-            headerClass: 'px-4 py-2.5 bg-emerald-500/10 border-b border-emerald-500/25 flex items-center justify-between gap-2 flex-wrap',
-            badgeClass: 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500 text-slate-950 whitespace-nowrap',
-            dateClass: 'text-xs font-medium text-emerald-200 tabular-nums',
-            dividerClass: 'divide-y divide-emerald-500/15',
+            cardClass: 'rounded-2xl bg-obsidian-850 border border-cyan-500/45 overflow-hidden',
+            headerClass: 'px-4 py-2.5 bg-cyan-500/10 border-b border-cyan-500/25 flex items-center justify-between gap-2 flex-wrap',
+            badgeClass: 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-cyan-500 text-slate-950 whitespace-nowrap',
+            dateClass: 'text-xs font-medium text-cyan-200 tabular-nums',
+            dividerClass: 'divide-y divide-cyan-500/15',
           };
         }
 
@@ -2106,19 +2106,19 @@
 
             if (state.editingProfileId === p.id) {
               return `
-                <div class="rounded-2xl bg-obsidian-800 border border-emerald-500/40 p-3 flex items-center gap-2">
+                <div class="rounded-2xl bg-obsidian-800 border border-cyan-500/40 p-3 flex items-center gap-2">
                   <input
                     id="edit-profile-input"
                     type="text"
                     maxlength="40"
                     value="${escapeHtml(p.name)}"
-                    class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-obsidian-900 border border-obsidian-600 text-sm text-slate-100 focus:border-emerald-500 focus:outline-none"
+                    class="flex-1 min-w-0 h-10 px-3 rounded-xl bg-obsidian-900 border border-obsidian-600 text-sm text-slate-100 focus:border-cyan-500 focus:outline-none"
                     onkeydown="if(event.key==='Enter'){event.preventDefault();saveRenameProfile('${p.id}');}"
                   />
                   <button
                     type="button"
                     onclick="saveRenameProfile('${p.id}')"
-                    class="h-10 px-3 rounded-xl bg-emerald-500 text-slate-950 text-xs font-semibold cursor-pointer"
+                    class="h-10 px-3 rounded-xl bg-cyan-500 text-slate-950 text-xs font-semibold cursor-pointer"
                   >
                     OK
                   </button>
@@ -2158,19 +2158,19 @@
             }
 
             return `
-              <div class="rounded-2xl border ${isActive ? 'bg-emerald-500/10 border-emerald-500/40' : 'bg-obsidian-800/60 border-obsidian-700'} px-3 py-2.5 flex items-center justify-between gap-2">
+              <div class="rounded-2xl border ${isActive ? 'bg-cyan-500/10 border-cyan-500/40' : 'bg-obsidian-800/60 border-obsidian-700'} px-3 py-2.5 flex items-center justify-between gap-2">
                 <button
                   type="button"
                   onclick="switchProfile('${p.id}')"
                   class="flex-1 min-w-0 flex items-center gap-3 text-left cursor-pointer"
                 >
-                  <span class="w-9 h-9 rounded-xl ${isActive ? 'bg-emerald-500 text-slate-950' : 'bg-obsidian-700 text-slate-200'} font-display font-bold text-base flex items-center justify-center shrink-0">
+                  <span class="w-9 h-9 rounded-xl ${isActive ? 'bg-cyan-500 text-slate-950' : 'bg-obsidian-700 text-slate-200'} font-display font-bold text-base flex items-center justify-center shrink-0">
                     ${escapeHtml((p.name[0] || 'A').toUpperCase())}
                   </span>
                   <div class="min-w-0">
                     <p class="text-sm font-semibold text-slate-100 truncate">
                       ${escapeHtml(p.name)}
-                      ${isActive ? '<span class="ml-1.5 text-xs font-normal text-emerald-400">· Activo</span>' : ''}
+                      ${isActive ? '<span class="ml-1.5 text-xs font-normal text-cyan-400">· Activo</span>' : ''}
                     </p>
                     <p class="text-xs text-slate-400 tabular-nums">${daysLabel}</p>
                   </div>
@@ -2276,7 +2276,7 @@
                   (ex) => `
                   <li class="flex items-center justify-between gap-2 py-1 text-xs">
                     <span class="text-slate-300 truncate">${escapeHtml(ex.nombre)}</span>
-                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 font-mono text-[11px] font-semibold text-emerald-300 tabular-nums whitespace-nowrap shrink-0">
+                    <span class="inline-flex items-center px-1.5 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/25 font-mono text-[11px] font-semibold text-cyan-300 tabular-nums whitespace-nowrap shrink-0">
                       ${escapeHtml(formatMetaDisplay(ex.meta))}
                     </span>
                   </li>`
@@ -2287,7 +2287,7 @@
                 <details class="group rounded-xl bg-obsidian-800/50 border border-obsidian-700/70 px-3 py-2">
                   <summary class="flex items-center justify-between gap-2 cursor-pointer list-none text-xs font-medium text-slate-200 select-none">
                     <span class="truncate">
-                      <span class="font-mono text-emerald-400 mr-1">${escapeHtml(d.weekday)}</span>
+                      <span class="font-mono text-cyan-400 mr-1">${escapeHtml(d.weekday)}</span>
                       ${escapeHtml(d.name)}
                     </span>
                     <span class="text-[11px] text-slate-400 tabular-nums whitespace-nowrap shrink-0 flex items-center gap-1">
@@ -2306,7 +2306,7 @@
           return `
             <div class="rounded-3xl bg-obsidian-850 border border-obsidian-700 p-5 sm:p-6 flex flex-col justify-between gap-5">
               <div>
-                <p class="text-xs font-medium text-emerald-400 tabular-nums">${escapeHtml(tpl.frecuencia)}</p>
+                <p class="text-xs font-medium text-cyan-400 tabular-nums">${escapeHtml(tpl.frecuencia)}</p>
                 <h3 class="mt-1 font-display font-bold text-2xl tracking-tight text-slate-50 leading-tight">
                   ${escapeHtml(tpl.nombre)}
                 </h3>
@@ -2322,7 +2322,7 @@
                 type="button"
                 data-template-btn="${tpl.id}"
                 onclick="applyTemplate('${tpl.id}')"
-                class="w-full h-11 px-4 rounded-xl bg-obsidian-800 hover:bg-emerald-500 disabled:opacity-60 disabled:cursor-wait border border-obsidian-600 hover:border-emerald-500 text-sm font-semibold text-slate-100 hover:text-slate-950 transition-colors cursor-pointer"
+                class="w-full h-11 px-4 rounded-xl bg-obsidian-800 hover:bg-cyan-500 disabled:opacity-60 disabled:cursor-wait border border-obsidian-600 hover:border-cyan-500 text-sm font-semibold text-slate-100 hover:text-slate-950 transition-colors cursor-pointer"
               >
                 Usar esta rutina
               </button>
@@ -2457,7 +2457,7 @@
               onclick="toggleBuilderWeekday('${day}')"
               class="min-h-[44px] px-2 rounded-xl text-sm font-semibold border transition-colors cursor-pointer ${
                 active
-                  ? 'bg-emerald-500 text-slate-950 border-emerald-500'
+                  ? 'bg-cyan-500 text-slate-950 border-cyan-500'
                   : 'bg-obsidian-850 text-slate-300 border-obsidian-700 hover:border-obsidian-600'
               }"
             >
@@ -2480,14 +2480,14 @@
           .map(
             (day, i) => `
             <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ${i > 0 ? 'pt-4 border-t border-obsidian-700/70' : ''}">
-              <span class="w-12 text-sm font-mono font-semibold text-emerald-400 shrink-0">${day}</span>
+              <span class="w-12 text-sm font-mono font-semibold text-cyan-400 shrink-0">${day}</span>
               <input
                 type="text"
                 maxlength="40"
                 value="${escapeHtml(state.builderSelectedDays[day])}"
                 placeholder="Nombre del día (ej: Upper A, Pierna pesada)"
                 oninput="state.builderSelectedDays['${day}']=this.value"
-                class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-emerald-500 focus:outline-none"
+                class="flex-1 min-w-0 h-11 px-3.5 rounded-xl bg-obsidian-800 border border-obsidian-600 text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
               />
             </div>
           `
@@ -2571,7 +2571,7 @@
                 <button
                   type="button"
                   onclick="goToView('setup')"
-                  class="min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer"
+                  class="min-h-[44px] px-5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer"
                 >
                   Elegir rutina
                 </button>
@@ -2606,7 +2606,7 @@
             const isCompletedToday = completedTodayCount > 0;
 
             return `
-              <div class="group rounded-3xl bg-obsidian-850 hover:bg-obsidian-800 border ${isCompletedToday ? 'border-emerald-500/45' : 'border-obsidian-700 hover:border-emerald-500/50'} transition-all flex flex-col justify-between min-h-[152px] overflow-hidden">
+              <div class="group rounded-3xl bg-obsidian-850 hover:bg-obsidian-800 border ${isCompletedToday ? 'border-cyan-500/45' : 'border-obsidian-700 hover:border-cyan-500/50'} transition-all flex flex-col justify-between min-h-[152px] overflow-hidden">
                 <button
                   type="button"
                   onclick="openDay('${d.id}')"
@@ -2614,19 +2614,19 @@
                 >
                   <div class="flex items-start justify-between gap-2 w-full">
                     <div class="flex items-center gap-2 min-w-0">
-                      <span class="text-xs font-mono font-semibold text-emerald-400">
+                      <span class="text-xs font-mono font-semibold text-cyan-400">
                         ${d.weekday ? escapeHtml(d.weekday) : 'Libre'}
                       </span>
                       ${
                         isCompletedToday
-                          ? `<span class="inline-flex items-center gap-1 text-xs font-medium text-emerald-300 whitespace-nowrap">
+                          ? `<span class="inline-flex items-center gap-1 text-xs font-medium text-cyan-300 whitespace-nowrap">
                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
                                Completado hoy
                              </span>`
                           : ''
                       }
                     </div>
-                    <svg class="w-5 h-5 text-slate-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <svg class="w-5 h-5 text-slate-600 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                       <path d="m9 18 6-6-6-6" />
                     </svg>
                   </div>
@@ -2639,7 +2639,7 @@
                       ${escapeHtml(exText)}
                       ${
                         isCompletedToday
-                          ? `<span class="mx-1 text-slate-600" aria-hidden="true">·</span><span class="text-emerald-400">${completedTodayCount} ${completedTodayCount === 1 ? 'registro hoy' : 'registros hoy'}</span>`
+                          ? `<span class="mx-1 text-slate-600" aria-hidden="true">·</span><span class="text-cyan-400">${completedTodayCount} ${completedTodayCount === 1 ? 'registro hoy' : 'registros hoy'}</span>`
                           : ''
                       }
                     </p>
@@ -2650,7 +2650,7 @@
                   <button
                     type="button"
                     onclick="openExercisePickerForDay('${d.id}')"
-                    class="min-h-[34px] text-xs font-medium text-slate-300 hover:text-emerald-400 transition-colors cursor-pointer"
+                    class="min-h-[34px] text-xs font-medium text-slate-300 hover:text-cyan-400 transition-colors cursor-pointer"
                   >
                     Editar ejercicios
                   </button>
@@ -2706,7 +2706,7 @@
               onclick="state.editingDayWeekday=(state.editingDayWeekday==='${wd}'?null:'${wd}');renderModalDayWeekdays();"
               class="min-h-[38px] rounded-xl text-xs font-semibold border transition-colors cursor-pointer ${
                 active
-                  ? 'bg-emerald-500 text-slate-950 border-emerald-500'
+                  ? 'bg-cyan-500 text-slate-950 border-cyan-500'
                   : 'bg-obsidian-800 text-slate-300 border-obsidian-700 hover:border-obsidian-600'
               }"
             >
@@ -2760,7 +2760,7 @@
             <button
               type="button"
               onclick="openNewExerciseModal(false)"
-              class="min-h-[42px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              class="min-h-[42px] px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
               <span>Nuevo ejercicio</span>
@@ -2771,7 +2771,7 @@
             <button
               type="button"
               onclick="openExercisePickerForDay('${day.id}')"
-              class="min-h-[42px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              class="min-h-[42px] px-4 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-sm font-semibold inline-flex items-center gap-1.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" /></svg>
               <span>Editar ejercicios</span>
@@ -2841,7 +2841,7 @@
                 <button
                   type="button"
                   onclick="openNewExerciseModal(false)"
-                  class="mt-5 min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer"
+                  class="mt-5 min-h-[44px] px-5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition-colors cursor-pointer"
                 >
                   + Nuevo ejercicio
                 </button>
@@ -2855,7 +2855,7 @@
                 <button
                   type="button"
                   onclick="openExercisePickerForDay('${day.id}')"
-                  class="mt-5 min-h-[44px] px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  class="mt-5 min-h-[44px] px-5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14" /></svg>
                   <span>Agregar ejercicios</span>
@@ -2879,7 +2879,7 @@
               <button
                 type="button"
                 onclick="openExerciseLog(${Number(ej.id)})"
-                class="group text-left w-full rounded-2xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 hover:border-emerald-500/50 px-5 py-4 min-h-[76px] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer"
+                class="group text-left w-full rounded-2xl bg-obsidian-850 hover:bg-obsidian-800 border border-obsidian-700 hover:border-cyan-500/50 px-5 py-4 min-h-[76px] flex items-center justify-between gap-3 transition-all active:scale-[0.99] cursor-pointer"
               >
                 <div class="min-w-0">
                   <div class="flex items-center gap-2 min-w-0">
@@ -2888,7 +2888,7 @@
                     </h3>
                     ${
                       goal
-                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 font-mono text-[11px] font-semibold text-emerald-300 tabular-nums whitespace-nowrap shrink-0">
+                        ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/30 font-mono text-[11px] font-semibold text-cyan-300 tabular-nums whitespace-nowrap shrink-0">
                              ${escapeHtml(formatMetaDisplay(goal))}
                            </span>`
                         : ''
@@ -2896,7 +2896,7 @@
                   </div>
                   <p class="mt-1 text-xs text-slate-400 truncate">${meta}</p>
                 </div>
-                <svg class="w-5 h-5 text-slate-600 group-hover:text-emerald-400 group-hover:translate-x-0.5 transition-all shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="w-5 h-5 text-slate-600 group-hover:text-cyan-400 group-hover:translate-x-0.5 transition-all shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="m9 18 6-6-6-6" />
                 </svg>
               </button>
@@ -2943,7 +2943,7 @@
               <button
                 type="button"
                 onclick="openNewExerciseModal(true)"
-                class="mt-3 text-xs font-semibold text-emerald-400 hover:text-emerald-300 underline underline-offset-4 cursor-pointer"
+                class="mt-3 text-xs font-semibold text-cyan-400 hover:text-cyan-300 underline underline-offset-4 cursor-pointer"
               >
                 + Crear ejercicio nuevo
               </button>
@@ -2970,7 +2970,7 @@
                 </div>
                 <span class="w-6 h-6 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${
                   checked
-                    ? 'bg-emerald-500 border-emerald-500 text-slate-950'
+                    ? 'bg-cyan-500 border-cyan-500 text-slate-950'
                     : 'bg-obsidian-900 border-obsidian-600 text-transparent'
                 }">
                   <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
@@ -3084,10 +3084,10 @@
           btnRepeatInline.classList.remove('hidden');
 
           banner.className =
-            'mb-7 rounded-3xl bg-obsidian-850 border border-emerald-500/35 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+            'mb-7 rounded-3xl bg-obsidian-850 border border-cyan-500/35 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
           banner.innerHTML = `
             <div class="min-w-0">
-              <p class="text-xs font-medium text-emerald-400">
+              <p class="text-xs font-medium text-cyan-400">
                 Último registro a superar · ${formatFechaCorta(last.fecha)}
               </p>
               <p class="mt-1.5 font-mono text-2xl sm:text-3xl font-semibold text-slate-50 tabular-nums leading-tight">
@@ -3102,7 +3102,7 @@
             <button
               type="button"
               onclick="prefillLastRecord()"
-              class="self-start sm:self-center min-h-[42px] px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-xs font-semibold text-emerald-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              class="self-start sm:self-center min-h-[42px] px-4 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 border border-cyan-500/30 text-xs font-semibold text-cyan-300 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Repetir marca
             </button>
@@ -3236,7 +3236,7 @@
                        <span class="font-normal text-xs text-slate-400">· ${escapeHtml(r.grupo_muscular || '')}</span>
                      </p>`
                   : isBest
-                  ? `<p class="text-xs font-medium text-emerald-400 mb-0.5">Mejor peso</p>`
+                  ? `<p class="text-xs font-medium text-cyan-400 mb-0.5">Mejor peso</p>`
                   : '';
 
                 return `
@@ -3258,7 +3258,7 @@
                         <button
                           type="button"
                           onclick="openEditRecordModal(${id})"
-                          class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-emerald-400 hover:bg-emerald-500/10 transition-colors cursor-pointer"
+                          class="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 transition-colors cursor-pointer"
                           aria-label="Editar registro"
                           title="Editar"
                         >
@@ -3449,19 +3449,19 @@
           resetBtn.classList.remove('hidden');
           toggleBtn.textContent = timer.running ? 'Pausar' : 'Reanudar';
           doneAlert.classList.add('hidden');
-          card.classList.remove('border-emerald-500/60');
+          card.classList.remove('border-cyan-500/60');
           card.classList.add('border-obsidian-700');
         } else if (timer.totalSeconds > 0 && timer.remainingSeconds === 0) {
           toggleBtn.classList.add('hidden');
           resetBtn.classList.remove('hidden');
           doneAlert.classList.remove('hidden');
           card.classList.remove('border-obsidian-700');
-          card.classList.add('border-emerald-500/60');
+          card.classList.add('border-cyan-500/60');
         } else {
           toggleBtn.classList.add('hidden');
           resetBtn.classList.add('hidden');
           doneAlert.classList.add('hidden');
-          card.classList.remove('border-emerald-500/60');
+          card.classList.remove('border-cyan-500/60');
           card.classList.add('border-obsidian-700');
         }
       }
