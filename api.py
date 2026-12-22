@@ -1,66 +1,74 @@
+import os
 from datetime import date
 from pathlib import Path
-import sqlite3
 from typing import Generator
+
+import psycopg2
+from psycopg2.extras import RealDictCursor
 from fastapi import Depends, FastAPI, HTTPException, Response, status
 from fastapi.responses import FileResponse
-from pydantic import BaseModel, Field, field_validator
 from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field, field_validator
 
-# Ruta absoluta al archivo gym.db ubicado junto a api.py
-DB_PATH = Path(__file__).resolve().parent / "gym.db"
+# Variable de entorno configurada en Render (URL de Neon)
+DATABASE_URL = os.environ.get("DATABASE_URL")
+if not DATABASE_URL:
+    raise RuntimeError(
+        "Falta la variable de entorno DATABASE_URL. "
+        "Configurala en Render (Environment) con tu Connection String de Neon."
+    )
+
+
 def inicializar_db() -> None:
-    """Crea gym.db y las tablas necesarias si no existen (ideal para Render)."""
-    with sqlite3.connect(DB_PATH) as conn:
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS ejercicios (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                nombre TEXT NOT NULL,
-                grupo_muscular TEXT NOT NULL
+    """Crea las tablas necesarias en PostgreSQL si no existen."""
+    with psycopg2.connect(DATABASE_URL) as conn:
+        with conn.cursor() as cursor:
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS ejercicios (
+                    id SERIAL PRIMARY KEY,
+                    nombre TEXT NOT NULL,
+                    grupo_muscular TEXT NOT NULL
+                )
+                """
             )
-            """
-        )
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS registros (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                ejercicio_id INTEGER NOT NULL,
-                peso REAL NOT NULL,
-                repeticiones INTEGER NOT NULL,
-                series INTEGER NOT NULL,
-                fecha TEXT NOT NULL,
-                FOREIGN KEY (ejercicio_id) REFERENCES ejercicios(id)
+            cursor.execute(
+                """
+                CREATE TABLE IF NOT EXISTS registros (
+                    id SERIAL PRIMARY KEY,
+                    ejercicio_id INTEGER NOT NULL REFERENCES ejercicios(id),
+                    peso DOUBLE PRECISION NOT NULL,
+                    repeticiones INTEGER NOT NULL,
+                    series INTEGER NOT NULL,
+                    fecha TEXT NOT NULL
+                )
+                """
             )
-            """
-        )
         conn.commit()
 
 
-inicializar_db()
 app = FastAPI(
     title="Gym Tracker API",
-    description="API REST para gestionar ejercicios y registros de entrenamiento en SQLite.",
-    version="1.0.0",
+    description="API REST para gestionar ejercicios y registros de entrenamiento en PostgreSQL.",
+    version="2.0.0",
 )
 
 
+@app.on_event("startup")
+def al_iniciar() -> None:
+    inicializar_db()
+
+
 # ---------------------------------------------------------------------------
-# Gestión de conexión a SQLite
+# Gestión de conexión a PostgreSQL
 # ---------------------------------------------------------------------------
 
-def obtener_db() -> Generator[sqlite3.Connection, None, None]:
-    """Abre una conexión a SQLite por request y garantiza su cierre al finalizar."""
-
-    # check_same_thread=False permite usar la conexión dentro del pool de hilos de FastAPI
-    conexion = sqlite3.connect(DB_PATH, check_same_thread=False)
-    conexion.row_factory = sqlite3.Row  # Permite acceder a las columnas por nombre
-    conexion.execute("PRAGMA foreign_keys = ON;")
-
+def obtener_db() -> Generator[psycopg2.extensions.connection, None, None]:
+    """Abre una conexión a PostgreSQL por request y garantiza su cierre al finalizar."""
+    conexion = psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
     try:
         yield conexion
     finally:
-        # Se ejecuta siempre, incluso si ocurre un error en el endpoint
         conexion.close()
 
 
@@ -87,7 +95,7 @@ class EjercicioResponse(EjercicioCreate):
 
 class RegistroCreate(BaseModel):
     ejercicio_id: int = Field(..., gt=0, examples=[1])
-    peso: float = Field(..., ge=0, examples=[80.0])  # Permite 0 para ejercicios con peso corporal
+    peso: float = Field(..., ge=0, examples=[80.0])  # Permite 0 para peso corporal
     repeticiones: int = Field(..., gt=0, examples=[10])
     series: int = Field(..., gt=0, examples=[4])
     fecha: str = Field(..., examples=["2026-12-21"])
@@ -117,29 +125,38 @@ class RegistroResponse(BaseModel):
 
 
 # ---------------------------------------------------------------------------
-# Endpoints de ejercicios
+# Archivos estáticos (Frontend + PWA)
 # ---------------------------------------------------------------------------
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
+
+# ---------------------------------------------------------------------------
+# Endpoints de ejercicios
+# ---------------------------------------------------------------------------
+
 @app.get(
     "/ejercicios",
     response_model=list[EjercicioResponse],
     status_code=status.HTTP_200_OK,
     summary="Listar todos los ejercicios",
 )
-def listar_ejercicios(db: sqlite3.Connection = Depends(obtener_db)) -> list[dict]:
-    """Devuelve el catálogo completo de ejercicios ordenado alfabéticamente."""
+def listar_ejercicios(
+    db: psycopg2.extensions.connection = Depends(obtener_db),
+) -> list[dict]:
+    """Devuelve el catálogo completo de ejercicios ordenado por id."""
     try:
-        cursor = db.execute(
-            """
-            SELECT id, nombre, grupo_muscular
-            FROM ejercicios
-            ORDER BY id ASC
-            """
-        )
-        filas = cursor.fetchall()
-        return [dict(fila) for fila in filas]
-    except sqlite3.Error as exc:
+        with db.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT id, nombre, grupo_muscular
+                FROM ejercicios
+                ORDER BY id ASC
+                """
+            )
+            filas = cursor.fetchall()
+            return [dict(fila) for fila in filas]
+    except psycopg2.Error as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Error al consultar los ejercicios en la base de datos.",
@@ -154,25 +171,27 @@ def listar_ejercicios(db: sqlite3.Connection = Depends(obtener_db)) -> list[dict
 )
 def crear_ejercicio(
     ejercicio: EjercicioCreate,
-    db: sqlite3.Connection = Depends(obtener_db),
+    db: psycopg2.extensions.connection = Depends(obtener_db),
 ) -> EjercicioResponse:
     """Inserta un nuevo ejercicio y devuelve el recurso creado con su id."""
     try:
-        cursor = db.execute(
-            """
-            INSERT INTO ejercicios (nombre, grupo_muscular)
-            VALUES (?, ?)
-            """,
-            (ejercicio.nombre, ejercicio.grupo_muscular),
-        )
+        with db.cursor() as cursor:
+            cursor.execute(
+                """
+                INSERT INTO ejercicios (nombre, grupo_muscular)
+                VALUES (%s, %s)
+                RETURNING id
+                """,
+                (ejercicio.nombre, ejercicio.grupo_muscular),
+            )
+            nuevo_id = int(cursor.fetchone()["id"])
         db.commit()
-        nuevo_id = int(cursor.lastrowid)
         return EjercicioResponse(
             id=nuevo_id,
             nombre=ejercicio.nombre,
             grupo_muscular=ejercicio.grupo_muscular,
         )
-    except sqlite3.Error as exc:
+    except psycopg2.Error as exc:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -190,28 +209,31 @@ def crear_ejercicio(
     status_code=status.HTTP_200_OK,
     summary="Listar todos los registros con datos del ejercicio",
 )
-def listar_registros(db: sqlite3.Connection = Depends(obtener_db)) -> list[dict]:
+def listar_registros(
+    db: psycopg2.extensions.connection = Depends(obtener_db),
+) -> list[dict]:
     """Devuelve todos los registros haciendo INNER JOIN con la tabla ejercicios."""
     try:
-        cursor = db.execute(
-            """
-            SELECT
-                r.id,
-                r.ejercicio_id,
-                e.nombre AS nombre_ejercicio,
-                e.grupo_muscular,
-                r.peso,
-                r.repeticiones,
-                r.series,
-                r.fecha
-            FROM registros AS r
-            INNER JOIN ejercicios AS e ON r.ejercicio_id = e.id
-            ORDER BY r.fecha DESC, r.id DESC
-            """
-        )
-        filas = cursor.fetchall()
-        return [dict(fila) for fila in filas]
-    except sqlite3.Error as exc:
+        with db.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT
+                    r.id,
+                    r.ejercicio_id,
+                    e.nombre AS nombre_ejercicio,
+                    e.grupo_muscular,
+                    r.peso,
+                    r.repeticiones,
+                    r.series,
+                    r.fecha
+                FROM registros AS r
+                INNER JOIN ejercicios AS e ON r.ejercicio_id = e.id
+                ORDER BY r.fecha DESC, r.id DESC
+                """
+            )
+            filas = cursor.fetchall()
+            return [dict(fila) for fila in filas]
+    except psycopg2.Error as exc:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Error al consultar los registros en la base de datos.",
@@ -226,44 +248,46 @@ def listar_registros(db: sqlite3.Connection = Depends(obtener_db)) -> list[dict]
 )
 def crear_registro(
     registro: RegistroCreate,
-    db: sqlite3.Connection = Depends(obtener_db),
+    db: psycopg2.extensions.connection = Depends(obtener_db),
 ) -> RegistroResponse:
     """Valida que exista el ejercicio y guarda el nuevo registro de entrenamiento."""
     try:
-        # Validamos que el ejercicio exista antes de insertar (y reutilizamos su nombre/grupo)
-        cursor_ejercicio = db.execute(
-            """
-            SELECT id, nombre, grupo_muscular
-            FROM ejercicios
-            WHERE id = ?
-            """,
-            (registro.ejercicio_id,),
-        )
-        ejercicio = cursor_ejercicio.fetchone()
-
-        if ejercicio is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"No existe un ejercicio con id {registro.ejercicio_id}.",
+        with db.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT id, nombre, grupo_muscular
+                FROM ejercicios
+                WHERE id = %s
+                """,
+                (registro.ejercicio_id,),
             )
+            ejercicio = cursor.fetchone()
 
-        cursor = db.execute(
-            """
-            INSERT INTO registros (ejercicio_id, peso, repeticiones, series, fecha)
-            VALUES (?, ?, ?, ?, ?)
-            """,
-            (
-                registro.ejercicio_id,
-                registro.peso,
-                registro.repeticiones,
-                registro.series,
-                registro.fecha,
-            ),
-        )
+            if ejercicio is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail=f"No existe un ejercicio con id {registro.ejercicio_id}.",
+                )
+
+            cursor.execute(
+                """
+                INSERT INTO registros (ejercicio_id, peso, repeticiones, series, fecha)
+                VALUES (%s, %s, %s, %s, %s)
+                RETURNING id
+                """,
+                (
+                    registro.ejercicio_id,
+                    registro.peso,
+                    registro.repeticiones,
+                    registro.series,
+                    registro.fecha,
+                ),
+            )
+            nuevo_id = int(cursor.fetchone()["id"])
         db.commit()
 
         return RegistroResponse(
-            id=int(cursor.lastrowid),
+            id=nuevo_id,
             ejercicio_id=registro.ejercicio_id,
             nombre_ejercicio=ejercicio["nombre"],
             grupo_muscular=ejercicio["grupo_muscular"],
@@ -273,14 +297,14 @@ def crear_registro(
             fecha=registro.fecha,
         )
     except HTTPException:
-        # Re-lanzamos errores HTTP explícitos (como el 404) sin convertirlos en 500
         raise
-    except sqlite3.Error as exc:
+    except psycopg2.Error as exc:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Error al guardar el registro en la base de datos.",
         ) from exc
+
 
 @app.put(
     "/registros/{registro_id}",
@@ -291,45 +315,46 @@ def crear_registro(
 def actualizar_registro(
     registro_id: int,
     datos: RegistroCreate,
-    db: sqlite3.Connection = Depends(obtener_db),
+    db: psycopg2.extensions.connection = Depends(obtener_db),
 ) -> dict:
     """Actualiza un registro existente validando que existan el registro y el ejercicio."""
     try:
-        cursor_reg = db.execute(
-            "SELECT id FROM registros WHERE id = ?", (registro_id,)
-        )
-        if cursor_reg.fetchone() is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Registro no encontrado.",
+        with db.cursor() as cursor:
+            cursor.execute(
+                "SELECT id FROM registros WHERE id = %s", (registro_id,)
             )
+            if cursor.fetchone() is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Registro no encontrado.",
+                )
 
-        cursor_ej = db.execute(
-            "SELECT id, nombre, grupo_muscular FROM ejercicios WHERE id = ?",
-            (datos.ejercicio_id,),
-        )
-        ejercicio = cursor_ej.fetchone()
-        if ejercicio is None:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Ejercicio no encontrado.",
+            cursor.execute(
+                "SELECT id, nombre, grupo_muscular FROM ejercicios WHERE id = %s",
+                (datos.ejercicio_id,),
             )
+            ejercicio = cursor.fetchone()
+            if ejercicio is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Ejercicio no encontrado.",
+                )
 
-        db.execute(
-            """
-            UPDATE registros
-            SET ejercicio_id = ?, peso = ?, repeticiones = ?, series = ?, fecha = ?
-            WHERE id = ?
-            """,
-            (
-                datos.ejercicio_id,
-                datos.peso,
-                datos.repeticiones,
-                datos.series,
-                datos.fecha,
-                registro_id,
-            ),
-        )
+            cursor.execute(
+                """
+                UPDATE registros
+                SET ejercicio_id = %s, peso = %s, repeticiones = %s, series = %s, fecha = %s
+                WHERE id = %s
+                """,
+                (
+                    datos.ejercicio_id,
+                    datos.peso,
+                    datos.repeticiones,
+                    datos.series,
+                    datos.fecha,
+                    registro_id,
+                ),
+            )
         db.commit()
 
         return {
@@ -344,7 +369,7 @@ def actualizar_registro(
         }
     except HTTPException:
         raise
-    except sqlite3.Error as exc:
+    except psycopg2.Error as exc:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -359,21 +384,22 @@ def actualizar_registro(
 )
 def eliminar_registro(
     registro_id: int,
-    db: sqlite3.Connection = Depends(obtener_db),
+    db: psycopg2.extensions.connection = Depends(obtener_db),
 ) -> Response:
     """Elimina un registro por su id."""
     try:
-        cursor = db.execute("DELETE FROM registros WHERE id = ?", (registro_id,))
-        if cursor.rowcount == 0:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Registro no encontrado.",
-            )
+        with db.cursor() as cursor:
+            cursor.execute("DELETE FROM registros WHERE id = %s", (registro_id,))
+            if cursor.rowcount == 0:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Registro no encontrado.",
+                )
         db.commit()
         return Response(status_code=status.HTTP_204_NO_CONTENT)
     except HTTPException:
         raise
-    except sqlite3.Error as exc:
+    except psycopg2.Error as exc:
         db.rollback()
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
