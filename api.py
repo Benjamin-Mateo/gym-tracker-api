@@ -2,8 +2,9 @@ import os
 from datetime import date
 from pathlib import Path
 from typing import Generator
-
 import psycopg2
+from psycopg2 import pool
+from psycopg2.extras import RealDictCursor
 from psycopg2.extras import RealDictCursor
 from fastapi import Depends, FastAPI, HTTPException, Response, status
 from fastapi.responses import FileResponse
@@ -56,20 +57,37 @@ app = FastAPI(
 
 @app.on_event("startup")
 def al_iniciar() -> None:
+    iniciar_pool()
     inicializar_db()
 
 
 # ---------------------------------------------------------------------------
 # Gestión de conexión a PostgreSQL
 # ---------------------------------------------------------------------------
+# Pool de conexiones persistente (reutiliza conexiones abiertas hacia Neon)
+db_pool: pool.SimpleConnectionPool | None = None
+
+
+def iniciar_pool() -> None:
+    global db_pool
+    if db_pool is None:
+        db_pool = pool.SimpleConnectionPool(
+            minconn=1,
+            maxconn=10,
+            dsn=DATABASE_URL,
+            cursor_factory=RealDictCursor,
+        )
+
 
 def obtener_db() -> Generator[psycopg2.extensions.connection, None, None]:
-    """Abre una conexión a PostgreSQL por request y garantiza su cierre al finalizar."""
-    conexion = psycopg2.connect(DATABASE_URL, cursor_factory=RealDictCursor)
+    """Toma una conexión ya abierta del pool y la devuelve al terminar."""
+    if db_pool is None:
+        iniciar_pool()
+    conexion = db_pool.getconn()
     try:
         yield conexion
     finally:
-        conexion.close()
+        db_pool.putconn(conexion)
 
 
 # ---------------------------------------------------------------------------
